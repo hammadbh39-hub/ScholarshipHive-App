@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "320202879063",
+    "project_id": "scholarshiphive-11e2a",
+    "storage_bucket": "scholarshiphive-11e2a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:320202879063:android:0e799a974c83815b913312",
+        "android_client_info": {
+          "package_name": "com.scholarshiphive.scholarship_hive"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "320202879063-im5c1b6384ehn84naj9tac8huvdso00c.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.scholarshiphive.scholarship_hive",
+            "certificate_hash": "768e650cad8a07aa86ed753dcd648e8e176b11bf"
+          }
+        },
+        {
+          "client_id": "320202879063-d35fu4echv091nm698043i7okr5l81m6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAuIdA0TgTiQZGewvUrpwiJEmFPBJ408EY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "320202879063-d35fu4echv091nm698043i7okr5l81m6.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "320202879063-j5eekocs1447o21q4684eb8st4t2e78m.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.scholarshiphive.scholarshipHive"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,3637 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'app_drawer.dart';
+import 'theme_controller.dart';
+
+// =========================================================
+// COLORS
+// =========================================================
+
+const Color _neonBlue = Color(0xFF00E5FF);
+const Color _neonPurple = Color(0xFF8B5CF6);
+
+const Color _darkBackground = Color(0xFF050816);
+const Color _darkCard = Color(0xFF0D1326);
+const Color _darkSecondary = Color(0xFFB9C7DE);
+const Color _darkWhite = Color(0xFFF7FBFF);
+
+const Color _lightBackground = Color(0xFFF4F8FC);
+const Color _lightCard = Color(0xFFFFFFFF);
+const Color _lightSecondary = Color(0xFF5D6B82);
+const Color _lightText = Color(0xFF12213A);
+
+// =========================================================
+// SCREEN
+// =========================================================
+
+class StudyInSouthKoreaScreen extends StatefulWidget {
+  const StudyInSouthKoreaScreen({super.key});
+
+  @override
+  State<StudyInSouthKoreaScreen> createState() =>
+      _StudyInSouthKoreaScreenState();
+}
+
+class _StudyInSouthKoreaScreenState
+    extends State<StudyInSouthKoreaScreen> {
+  // =========================================================
+  // LINKS
+  // =========================================================
+
+  static const String _whatsappChannel =
+      'https://www.whatsapp.com/channel/0029VaCWalZ7YSd3vuVNDR3K';
+
+  static const String _instagram =
+      'https://www.instagram.com/scholarshiphiveedutancy/';
+
+  static const String _facebook =
+      'https://www.facebook.com/AbdulWahabTBO/';
+
+  static const String _phone = '+923111101421';
+
+  // =========================================================
+  // OFFICES
+  // =========================================================
+
+  static const String _lahoreAddress =
+      '4, Block R, 3 Khayaban-e-Firdousi, Block R3 Block R 3 Phase 2 Johar Town, Lahore, 54782, Pakistan';
+
+  static const String _islamabadAddress =
+      '2- P3CF+4CM Islamabad, Pakistan';
+
+  static const String _minchinabadAddress =
+      '5H68+WMC Minchinabad, Pakistan';
+
+  // =========================================================
+  // THEME
+  // =========================================================
+
+  bool get _isDark =>
+      ThemeController.themeMode.value == ThemeMode.dark;
+
+  Color get _pageBackground =>
+      _isDark ? _darkBackground : _lightBackground;
+
+  Color get _cardColor =>
+      _isDark ? _darkCard : _lightCard;
+
+  Color get _primaryText =>
+      _isDark ? _darkWhite : _lightText;
+
+  Color get _secondaryText =>
+      _isDark ? _darkSecondary : _lightSecondary;
+
+  // =========================================================
+  // URL LAUNCH
+  // =========================================================
+
+  Future<void> _launch(Uri uri) async {
+    try {
+      await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {}
+  }
+
+  // =========================================================
+  // CONTACT
+  // =========================================================
+
+  Future<void> _contactUs() async {
+    await _launch(
+      Uri.parse(_whatsappChannel),
+    );
+  }
+
+  // =========================================================
+  // CALL AGENT
+  // =========================================================
+
+  Future<void> _callAgent() async {
+    await _launch(
+      Uri.parse('tel:$_phone'),
+    );
+  }
+
+  // =========================================================
+  // MAP
+  // =========================================================
+
+  Future<void> _openMap(String address) async {
+    final encoded = Uri.encodeComponent(address);
+
+    await _launch(
+      Uri.parse(
+        'https://www.google.com/maps/search/?api=1&query=$encoded',
+      ),
+    );
+  }
+
+  // =========================================================
+  // BUILD
+  // =========================================================
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeController.themeMode,
+      builder: (context, mode, _) {
+        final isDark = mode == ThemeMode.dark;
+
+        return Scaffold(
+          backgroundColor:
+          isDark ? _darkBackground : _lightBackground,
+
+          drawer: AppDrawer(
+            currentPage: 'Study in South Korea',
+          ),
+
+          appBar: AppBar(
+            elevation: 0,
+            backgroundColor:
+            isDark ? _darkBackground : _lightBackground,
+            foregroundColor:
+            isDark ? _darkWhite : _lightText,
+            titleSpacing: 8,
+            title: const Text(
+              'Study in South Korea',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+                letterSpacing: .2,
+              ),
+            ),
+            actions: [
+              IconButton(
+                tooltip: isDark
+                    ? 'Switch to light mode'
+                    : 'Switch to dark mode',
+                onPressed: ThemeController.toggleTheme,
+                icon: Icon(
+                  isDark
+                      ? Icons.light_mode_rounded
+                      : Icons.dark_mode_rounded,
+                  color: _neonBlue,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Call Agent',
+                onPressed: _callAgent,
+                icon: const Icon(
+                  Icons.call_rounded,
+                  color: _neonPurple,
+                ),
+              ),
+              IconButton(
+                tooltip: 'WhatsApp',
+                onPressed: _contactUs,
+                icon: const Icon(
+                  Icons.chat_rounded,
+                  color: _neonBlue,
+                ),
+              ),
+              const SizedBox(width: 5),
+            ],
+          ),
+
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: _callAgent,
+            backgroundColor: _neonPurple,
+            foregroundColor: Colors.white,
+            icon: const Icon(
+              Icons.call_rounded,
+            ),
+            label: const Text(
+              'Call Agent',
+              style: TextStyle(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+
+          body: Stack(
+            children: [
+              const Positioned.fill(
+                child: IgnorePointer(
+                  child: _NeonBackground(),
+                ),
+              ),
+
+              SafeArea(
+                top: false,
+                child: SingleChildScrollView(
+                  physics:
+                  const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.only(
+                    bottom: 32,
+                  ),
+                  child: Column(
+                    children: [
+                      _buildHero(),
+                      _buildWhySouthKorea(),
+                      _buildFundingRoutes(),
+                      _buildRequirements(),
+                      _buildPhdSupport(),
+                      _buildUniversities(),
+                      _buildFaq(),
+                      _buildCta(),
+                      _buildContact(),
+                      _buildOffices(),
+                      _buildFooter(),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  // =========================================================
+  // HERO
+  // =========================================================
+
+  Widget _buildHero() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        18,
+        20,
+        18,
+        34,
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide =
+              constraints.maxWidth >= 820;
+
+          final intro = Column(
+            crossAxisAlignment:
+            CrossAxisAlignment.start,
+            children: [
+              _eyebrow(
+                'FULLY FUNDED PHD GRANTS | SCHOLARSHIPS',
+              ),
+
+              const SizedBox(height: 18),
+
+              ShaderMask(
+                shaderCallback: (bounds) {
+                  return const LinearGradient(
+                    colors: [
+                      _neonBlue,
+                      _neonPurple,
+                    ],
+                  ).createShader(bounds);
+                },
+                child: const Text(
+                  'Study in\nSouth Korea\nPlan it right',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 49,
+                    height: .98,
+                    letterSpacing: -1.8,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              Text(
+                'Study in South Korea with fully funded PhD grants and scholarships at leading South Korean research universities, with opportunities covering full tuition, a monthly stipend, and up to 4 years of funded study.',
+                style: TextStyle(
+                  color: _secondaryText,
+                  fontSize: 15,
+                  height: 1.72,
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              LayoutBuilder(
+                builder: (
+                    context,
+                    buttonConstraints,
+                    ) {
+                  final stacked =
+                      buttonConstraints.maxWidth < 480;
+
+                  if (stacked) {
+                    return Column(
+                      crossAxisAlignment:
+                      CrossAxisAlignment.stretch,
+                      children: [
+                        ElevatedButton.icon(
+                          onPressed: _contactUs,
+                          style:
+                          ElevatedButton.styleFrom(
+                            backgroundColor: _neonBlue,
+                            foregroundColor:
+                            _darkBackground,
+                            elevation: 0,
+                            padding:
+                            const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 15,
+                            ),
+                            shape:
+                            RoundedRectangleBorder(
+                              borderRadius:
+                              BorderRadius.circular(
+                                30,
+                              ),
+                            ),
+                          ),
+                          icon: const Icon(
+                            Icons.chat_rounded,
+                            size: 18,
+                          ),
+                          label: const Text(
+                            'Start Your Application ↗',
+                            style: TextStyle(
+                              fontWeight:
+                              FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 11),
+                        OutlinedButton.icon(
+                          onPressed: _contactUs,
+                          style:
+                          OutlinedButton.styleFrom(
+                            foregroundColor:
+                            _primaryText,
+                            side: BorderSide(
+                              color: _neonPurple
+                                  .withOpacity(.55),
+                            ),
+                            padding:
+                            const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 15,
+                            ),
+                            shape:
+                            RoundedRectangleBorder(
+                              borderRadius:
+                              BorderRadius.circular(
+                                30,
+                              ),
+                            ),
+                          ),
+                          icon: const Icon(
+                            Icons.school_rounded,
+                            size: 18,
+                          ),
+                          label: const Text(
+                            'View Universities ↓',
+                            style: TextStyle(
+                              fontWeight:
+                              FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }
+
+                  return Wrap(
+                    spacing: 11,
+                    runSpacing: 11,
+                    children: [
+                      ElevatedButton.icon(
+                        onPressed: _contactUs,
+                        style:
+                        ElevatedButton.styleFrom(
+                          backgroundColor: _neonBlue,
+                          foregroundColor:
+                          _darkBackground,
+                          elevation: 0,
+                          padding:
+                          const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 15,
+                          ),
+                          shape:
+                          RoundedRectangleBorder(
+                            borderRadius:
+                            BorderRadius.circular(
+                              30,
+                            ),
+                          ),
+                        ),
+                        icon: const Icon(
+                          Icons.chat_rounded,
+                          size: 18,
+                        ),
+                        label: const Text(
+                          'Start Your Application ↗',
+                          style: TextStyle(
+                            fontWeight:
+                            FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: _contactUs,
+                        style:
+                        OutlinedButton.styleFrom(
+                          foregroundColor:
+                          _primaryText,
+                          side: BorderSide(
+                            color: _neonPurple
+                                .withOpacity(.55),
+                          ),
+                          padding:
+                          const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 15,
+                          ),
+                          shape:
+                          RoundedRectangleBorder(
+                            borderRadius:
+                            BorderRadius.circular(
+                              30,
+                            ),
+                          ),
+                        ),
+                        icon: const Icon(
+                          Icons.school_rounded,
+                          size: 18,
+                        ),
+                        label: const Text(
+                          'View Universities ↓',
+                          style: TextStyle(
+                            fontWeight:
+                            FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+
+              const SizedBox(height: 24),
+
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  _miniInfo(
+                    'Up to 4 Years',
+                    'PhD grant duration',
+                  ),
+                  _miniInfo(
+                    '\$750 – \$1,100 / month',
+                    'Approx KRW 1M – 1.5M monthly stipend',
+                  ),
+                  _miniInfo(
+                    'Full Tuition',
+                    'Major scholarships can cover full tuition',
+                  ),
+                ],
+              ),
+            ],
+          );
+
+          final image = _glowCard(
+            child: Padding(
+              padding:
+              const EdgeInsets.all(8),
+              child: _networkImage(
+                'https://scholarshiphiveedutancy.com/wp-content/uploads/2026/08/southkorea1.png',
+                height:
+                wide ? 520 : 320,
+                fit: BoxFit.cover,
+                radius:
+                BorderRadius.circular(
+                  22,
+                ),
+              ),
+            ),
+          );
+
+          if (wide) {
+            return Row(
+              crossAxisAlignment:
+              CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: intro,
+                ),
+                const SizedBox(width: 28),
+                Expanded(
+                  child: image,
+                ),
+              ],
+            );
+          }
+
+          return Column(
+            children: [
+              intro,
+              const SizedBox(height: 22),
+              image,
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  // =========================================================
+  // WHY SOUTH KOREA
+  // =========================================================
+
+  Widget _buildWhySouthKorea() {
+    final features = [
+      _FeatureData(
+        icon: Icons.timer_rounded,
+        title: 'Up to 4 Years',
+        description:
+        'Grant duration can cover the full length of most PhD programs.',
+      ),
+      _FeatureData(
+        icon: Icons.payments_rounded,
+        title: 'Monthly Stipend',
+        description:
+        '\$750–\$1,100 USD per month with approximate funding of KRW 1M–1.5M.',
+      ),
+      _FeatureData(
+        icon: Icons.school_rounded,
+        title: 'Full Tuition Covered',
+        description:
+        'Major scholarships can cover full tuition alongside monthly financial support.',
+      ),
+      _FeatureData(
+        icon: Icons.account_balance_rounded,
+        title: 'Top Ranked Universities',
+        description:
+        'Access leading South Korean research and graduate institutions.',
+      ),
+    ];
+
+    return _sectionShell(
+      child: Column(
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          _sectionHeader(
+            eyebrow: 'WHY SOUTH KOREA',
+            title:
+            'Why Study in South Korea',
+            description:
+            'South Korea offers strong opportunities for international students interested in advanced research and graduate education through fully funded scholarships and university-led research grants.',
+          ),
+
+          const SizedBox(height: 22),
+
+          LayoutBuilder(
+            builder:
+                (context, constraints) {
+              final cross =
+              constraints.maxWidth >= 900
+                  ? 4
+                  : constraints.maxWidth >= 580
+                  ? 2
+                  : 1;
+
+              final width =
+                  (constraints.maxWidth -
+                      ((cross - 1) * 12)) /
+                      cross;
+
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: features
+                    .map(
+                      (item) =>
+                      SizedBox(
+                        width: width,
+                        child:
+                        _featureCard(
+                          item,
+                        ),
+                      ),
+                )
+                    .toList(),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // FUNDING ROUTES
+  // =========================================================
+
+  Widget _buildFundingRoutes() {
+    return _sectionShell(
+      child: Column(
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          _sectionHeader(
+            eyebrow:
+            'MAJOR FULLY FUNDED SCHOLARSHIPS',
+            title:
+            'Two Funding Routes',
+            description:
+            'Government-backed scholarships and university- or professor-led research grants.',
+          ),
+
+          const SizedBox(height: 22),
+
+          LayoutBuilder(
+            builder:
+                (context, constraints) {
+              final stacked =
+                  constraints.maxWidth < 760;
+
+              final gks = _fundingCard(
+                badge: 'GOVERNMENT SCHOLARSHIP',
+                icon:
+                Icons.public_rounded,
+                title:
+                'Global Korea Scholarship (GKS)',
+                points: [
+                  _FundingPoint(
+                    'Benefits',
+                    'Full tuition and a monthly stipend of approximately \$750–\$1,100 USD ≈ KRW 1M–1.5M.',
+                  ),
+                  _FundingPoint(
+                    'Key requirements',
+                    'High academic achievement, English or Korean proficiency, medical check, and an interview.',
+                  ),
+                ],
+              );
+
+              final university = _fundingCard(
+                badge: 'UNIVERSITY LED',
+                icon:
+                Icons.account_balance_rounded,
+                title:
+                'University & Research Grants',
+                points: [
+                  _FundingPoint(
+                    'Examples',
+                    'BRAIN KOREA 21+ (BK21+) and Professor Grants with tuition waivers and monthly stipends that can vary depending on the program and advisor.',
+                  ),
+                ],
+              );
+
+              final whatTheyLookFor =
+              _fundingCard(
+                badge: 'REQUIREMENTS',
+                icon:
+                Icons.track_changes_rounded,
+                title:
+                'What Grants Look For',
+                points: [
+                  _FundingPoint(
+                    'Research fit',
+                    'Strong research potential, acceptance by an advising professor, and a good fit for the research area.',
+                  ),
+                ],
+              );
+
+              if (stacked) {
+                return Column(
+                  children: [
+                    gks,
+                    const SizedBox(height: 12),
+                    university,
+                    const SizedBox(height: 12),
+                    whatTheyLookFor,
+                  ],
+                );
+              }
+
+              return Column(
+                children: [
+                  Row(
+                    crossAxisAlignment:
+                    CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: gks,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: university,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  whatTheyLookFor,
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // REQUIREMENTS
+  // =========================================================
+
+  Widget _buildRequirements() {
+    return _sectionShell(
+      child: Column(
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          _sectionHeader(
+            eyebrow:
+            'COMPLETE GUIDE TO ADMISSION REQUIREMENTS',
+            title:
+            'What You Need to Apply',
+            description:
+            'Academic background, language requirements, and the documents your application needs.',
+          ),
+
+          const SizedBox(height: 22),
+
+          LayoutBuilder(
+            builder:
+                (context, constraints) {
+              final cross =
+              constraints.maxWidth >= 950
+                  ? 4
+                  : constraints.maxWidth >= 650
+                  ? 2
+                  : 1;
+
+              final width =
+                  (constraints.maxWidth -
+                      ((cross - 1) * 12)) /
+                      cross;
+
+              final cards = [
+                _RequirementData(
+                  icon:
+                  Icons.school_rounded,
+                  title:
+                  'Academic Background',
+                  items: [
+                    'Degree: Master’s degree or equivalent, or exceptional Bachelor’s.',
+                    'Academic record: CGPA 3.5 or above with 2 research publications.',
+                    'Documents: Official transcripts and official degree certificates.',
+                  ],
+                ),
+                _RequirementData(
+                  icon:
+                  Icons.translate_rounded,
+                  title:
+                  'Tests & Language',
+                  items: [
+                    'English proficiency: TOEFL iBT and IELTS requirements may apply.',
+                    'Korean proficiency: TOPIK can be useful and may be required for specific programs.',
+                  ],
+                  note:
+                  'Language requirements vary by university and program.',
+                ),
+                _RequirementData(
+                  icon:
+                  Icons.article_rounded,
+                  title:
+                  'Application Documents',
+                  items: [
+                    'Research Proposal',
+                    'Statement of Purpose (SoP)',
+                    'Curriculum Vitae (CV)',
+                    'Study Plan',
+                  ],
+                ),
+                _RequirementData(
+                  icon:
+                  Icons.workspace_premium_rounded,
+                  title:
+                  'Supporting Materials',
+                  items: [
+                    'Letters of Recommendation',
+                    'Research Experience',
+                    'Publications',
+                    'Awards, Honors & Other Certifications',
+                  ],
+                ),
+              ];
+
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: cards
+                    .map(
+                      (card) =>
+                      SizedBox(
+                        width: width,
+                        child:
+                        _requirementCard(
+                          card,
+                        ),
+                      ),
+                )
+                    .toList(),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // PHD SUPPORT
+  // =========================================================
+
+  Widget _buildPhdSupport() {
+    return _sectionShell(
+      child: LayoutBuilder(
+        builder:
+            (context, constraints) {
+          final stacked =
+              constraints.maxWidth < 760;
+
+          final textContent =
+          Column(
+            crossAxisAlignment:
+            CrossAxisAlignment.start,
+            children: [
+              _sectionHeader(
+                eyebrow:
+                'FULL PHD SUPPORT',
+                title:
+                'Full Support for Your PhD',
+                description:
+                'For students planning to study in South Korea, grants under the Global Korea Scholarship and university-led research grants can provide a stipend for living costs alongside tuition support for up to 4 years.',
+              ),
+              const SizedBox(height: 20),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  _miniInfo(
+                    '\$750–\$1,100',
+                    'Monthly stipend under GKS',
+                  ),
+                  _miniInfo(
+                    'Up to 4 Years',
+                    'Funding duration',
+                  ),
+                ],
+              ),
+            ],
+          );
+
+          final supportCard =
+          _glowCard(
+            glowColor: _neonPurple,
+            child: Padding(
+              padding:
+              const EdgeInsets.all(22),
+              child: Column(
+                crossAxisAlignment:
+                CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 54,
+                    height: 54,
+                    decoration:
+                    BoxDecoration(
+                      shape:
+                      BoxShape.circle,
+                      color: _neonPurple
+                          .withOpacity(.10),
+                      border:
+                      Border.all(
+                        color: _neonPurple
+                            .withOpacity(.25),
+                      ),
+                    ),
+                    child:
+                    const Icon(
+                      Icons.school_rounded,
+                      color:
+                      _neonPurple,
+                      size: 28,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 18,
+                  ),
+
+                  Text(
+                    'Research Journey',
+                    style: TextStyle(
+                      color:
+                      _primaryText,
+                      fontSize: 19,
+                      fontWeight:
+                      FontWeight.w900,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 9,
+                  ),
+
+                  Text(
+                    'Scholarship • Professor • Research Grant • PhD',
+                    style: TextStyle(
+                      color:
+                      _secondaryText,
+                      fontSize: 13.5,
+                      height: 1.6,
+                    ),
+                  ),
+
+                  const SizedBox(
+                    height: 18,
+                  ),
+
+                  Container(
+                    width:
+                    double.infinity,
+                    padding:
+                    const EdgeInsets.all(
+                      14,
+                    ),
+                    decoration:
+                    BoxDecoration(
+                      color:
+                      _neonBlue
+                          .withOpacity(
+                        .05,
+                      ),
+                      borderRadius:
+                      BorderRadius.circular(
+                        15,
+                      ),
+                      border:
+                      Border.all(
+                        color:
+                        _neonBlue.withOpacity(
+                          .13,
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      'Full tuition support + monthly living stipend + up to 4 years of funding.',
+                      style:
+                      const TextStyle(
+                        color:
+                        _neonBlue,
+                        fontSize: 13,
+                        height: 1.55,
+                        fontWeight:
+                        FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+
+          if (stacked) {
+            return Column(
+              children: [
+                textContent,
+                const SizedBox(height: 20),
+                supportCard,
+              ],
+            );
+          }
+
+          return Row(
+            crossAxisAlignment:
+            CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 6,
+                child: textContent,
+              ),
+              const SizedBox(width: 22),
+              Expanded(
+                flex: 4,
+                child: supportCard,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  // =========================================================
+  // UNIVERSITIES
+  // =========================================================
+
+  Widget _buildUniversities() {
+    final universities = [
+      _UniversityData(
+        'Seoul National University (SNU)',
+        'South Korea’s most prestigious national university.',
+        Icons.account_balance_rounded,
+      ),
+      _UniversityData(
+        'KAIST',
+        'Korea Advanced Institute of Science and Technology.',
+        Icons.memory_rounded,
+      ),
+      _UniversityData(
+        'POSTECH',
+        'Pohang University of Science and Technology.',
+        Icons.science_rounded,
+      ),
+      _UniversityData(
+        'Korea University',
+        'One of Korea’s oldest and most respected universities.',
+        Icons.school_rounded,
+      ),
+      _UniversityData(
+        'Yonsei University',
+        'A top private research university in Seoul.',
+        Icons.public_rounded,
+      ),
+      _UniversityData(
+        'Sungkyunkwan University (SKKU)',
+        'A leading university with strong industry partnerships.',
+        Icons.business_center_rounded,
+      ),
+      _UniversityData(
+        'Hanyang University',
+        'Known for engineering and technology research.',
+        Icons.engineering_rounded,
+      ),
+      _UniversityData(
+        'GIST',
+        'Gwangju Institute of Science and Technology.',
+        Icons.biotech_rounded,
+      ),
+      _UniversityData(
+        'UNIST',
+        'Ulsan National Institute of Science and Technology.',
+        Icons.bolt_rounded,
+      ),
+      _UniversityData(
+        'DGIST',
+        'Daegu Gyeongbuk Institute of Science and Technology.',
+        Icons.hub_rounded,
+      ),
+    ];
+
+    return _sectionShell(
+      child: Column(
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          _sectionHeader(
+            eyebrow:
+            'TOP 10 UNIVERSITIES',
+            title:
+            'Top Universities to Study in South Korea',
+            description:
+            'Study in South Korea at leading research universities across science, technology, engineering, and the humanities.',
+          ),
+
+          const SizedBox(height: 22),
+
+          LayoutBuilder(
+            builder:
+                (context, constraints) {
+              final cross =
+              constraints.maxWidth >= 1000
+                  ? 2
+                  : constraints.maxWidth >= 650
+                  ? 2
+                  : 1;
+
+              final width =
+                  (constraints.maxWidth -
+                      ((cross - 1) * 12)) /
+                      cross;
+
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: universities
+                    .map(
+                      (university) =>
+                      SizedBox(
+                        width: width,
+                        child:
+                        _universityCard(
+                          university,
+                        ),
+                      ),
+                )
+                    .toList(),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // FAQ
+  // =========================================================
+
+  Widget _buildFaq() {
+    final faqs = [
+      _FaqData(
+        'What academic background do I need?',
+        'A Master’s degree or equivalent, or an exceptional Bachelor’s with a CGPA of 3.5 or above and 2 research publications.',
+      ),
+      _FaqData(
+        'Do I need Korean language proficiency?',
+        'Not always — TOPIK can be a useful asset and may be required for specific programs, while English proficiency through TOEFL iBT or IELTS applies more broadly.',
+      ),
+      _FaqData(
+        'How much is the monthly stipend?',
+        'Approximately \$750–\$1,100 USD per month under the Global Korea Scholarship, with university and research grants varying separately.',
+      ),
+      _FaqData(
+        'How long does the PhD grant last?',
+        'Funding can last up to 4 years, covering the typical duration of many PhD programs.',
+      ),
+      _FaqData(
+        'What documents do I need to apply?',
+        'A Research Proposal, Statement of Purpose, CV, Study Plan, Letters of Recommendation, and supporting materials such as research experience, publications, or awards.',
+      ),
+    ];
+
+    return _sectionShell(
+      child: LayoutBuilder(
+        builder:
+            (context, constraints) {
+          final stacked =
+              constraints.maxWidth < 780;
+
+          final copy = Column(
+            crossAxisAlignment:
+            CrossAxisAlignment.start,
+            children: [
+              _sectionHeader(
+                eyebrow:
+                'QUESTIONS, ANSWERED',
+                title:
+                'Less Guesswork. Better Decisions',
+                description:
+                'The details that matter most for your South Korea PhD journey.',
+              ),
+            ],
+          );
+
+          final faqList =
+          Column(
+            children: faqs
+                .asMap()
+                .entries
+                .map(
+                  (entry) =>
+                  _faqTile(
+                    entry.key,
+                    entry.value,
+                  ),
+            )
+                .toList(),
+          );
+
+          if (stacked) {
+            return Column(
+              children: [
+                copy,
+                const SizedBox(
+                  height: 18,
+                ),
+                faqList,
+              ],
+            );
+          }
+
+          return Row(
+            crossAxisAlignment:
+            CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                flex: 4,
+                child: copy,
+              ),
+              const SizedBox(
+                width: 22,
+              ),
+              Expanded(
+                flex: 6,
+                child: faqList,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  // =========================================================
+  // CTA
+  // =========================================================
+
+  Widget _buildCta() {
+    return Container(
+      width: double.infinity,
+      margin:
+      const EdgeInsets.fromLTRB(
+        18,
+        0,
+        18,
+        18,
+      ),
+      child: _glowCard(
+        glowColor: _neonPurple,
+        child: Padding(
+          padding:
+          const EdgeInsets.all(22),
+          child: LayoutBuilder(
+            builder:
+                (context, constraints) {
+              final stacked =
+                  constraints.maxWidth < 650;
+
+              final content = Column(
+                crossAxisAlignment:
+                CrossAxisAlignment.start,
+                children: [
+                  _eyebrow(
+                    'START YOUR JOURNEY',
+                  ),
+                  const SizedBox(
+                    height: 10,
+                  ),
+                  Text(
+                    'Ready to start your research journey?',
+                    style: TextStyle(
+                      color: _primaryText,
+                      fontSize: 25,
+                      height: 1.2,
+                      fontWeight:
+                      FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(
+                    height: 7,
+                  ),
+                  Text(
+                    'Begin your fully funded PhD journey in South Korea today.',
+                    style: TextStyle(
+                      color:
+                      _secondaryText,
+                      fontSize: 13.5,
+                      height: 1.6,
+                    ),
+                  ),
+                ],
+              );
+
+              final button =
+              ElevatedButton.icon(
+                onPressed: _contactUs,
+                style:
+                ElevatedButton.styleFrom(
+                  backgroundColor:
+                  _neonPurple,
+                  foregroundColor:
+                  Colors.white,
+                  padding:
+                  const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 14,
+                  ),
+                  shape:
+                  RoundedRectangleBorder(
+                    borderRadius:
+                    BorderRadius.circular(
+                      30,
+                    ),
+                  ),
+                ),
+                icon: const Icon(
+                  Icons.chat_rounded,
+                  size: 18,
+                ),
+                label: const Text(
+                  'Book a Consultation ↗',
+                  style: TextStyle(
+                    fontWeight:
+                    FontWeight.w800,
+                  ),
+                ),
+              );
+
+              if (stacked) {
+                return Column(
+                  crossAxisAlignment:
+                  CrossAxisAlignment.start,
+                  children: [
+                    content,
+                    const SizedBox(
+                      height: 18,
+                    ),
+                    button,
+                  ],
+                );
+              }
+
+              return Row(
+                mainAxisAlignment:
+                MainAxisAlignment
+                    .spaceBetween,
+                crossAxisAlignment:
+                CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: content,
+                  ),
+                  const SizedBox(
+                    width: 20,
+                  ),
+                  button,
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  // =========================================================
+  // CONTACT
+  // =========================================================
+
+  Widget _buildContact() {
+    return _sectionShell(
+      child: Column(
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          _sectionHeader(
+            eyebrow:
+            'GET IN TOUCH',
+            title:
+            'Have Questions About Studying in South Korea?',
+            description:
+            'Contact ScholarshipHive Edutancy, trusted Study Abroad Consultants in Pakistan. Our experienced consultants are ready to help you choose the right university, scholarship, and visa pathway.',
+          ),
+
+          const SizedBox(
+            height: 20,
+          ),
+
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              ElevatedButton.icon(
+                onPressed: _contactUs,
+                style:
+                ElevatedButton.styleFrom(
+                  backgroundColor:
+                  _neonBlue,
+                  foregroundColor:
+                  _darkBackground,
+                  elevation: 0,
+                  padding:
+                  const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 14,
+                  ),
+                  shape:
+                  RoundedRectangleBorder(
+                    borderRadius:
+                    BorderRadius.circular(
+                      28,
+                    ),
+                  ),
+                ),
+                icon:
+                const Icon(
+                  Icons.chat_bubble_rounded,
+                  size: 18,
+                ),
+                label:
+                const Text(
+                  'Contact ScholarshipHive',
+                  style: TextStyle(
+                    fontWeight:
+                    FontWeight.w800,
+                  ),
+                ),
+              ),
+
+              OutlinedButton.icon(
+                onPressed: _callAgent,
+                style:
+                OutlinedButton.styleFrom(
+                  foregroundColor:
+                  _primaryText,
+                  side:
+                  BorderSide(
+                    color:
+                    _neonPurple
+                        .withOpacity(
+                      .55,
+                    ),
+                  ),
+                  padding:
+                  const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 14,
+                  ),
+                  shape:
+                  RoundedRectangleBorder(
+                    borderRadius:
+                    BorderRadius.circular(
+                      28,
+                    ),
+                  ),
+                ),
+                icon:
+                const Icon(
+                  Icons.call_rounded,
+                  size: 18,
+                ),
+                label:
+                const Text(
+                  'Call Agent',
+                  style: TextStyle(
+                    fontWeight:
+                    FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(
+            height: 20,
+          ),
+
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              _socialButton(
+                image:
+                'https://scholarshiphiveedutancy.com/wp-content/uploads/2026/08/ChatGPT-Image-Aug-19-2026-02_07_33-AM.png',
+                label:
+                'Instagram',
+                url: _instagram,
+                fallbackIcon:
+                Icons.camera_alt_rounded,
+              ),
+              _socialButton(
+                image:
+                'https://scholarshiphiveedutancy.com/wp-content/uploads/2026/08/ChatGPT-Image-Aug-18-2026-08_20_06-PM.png',
+                label:
+                'WhatsApp',
+                url:
+                _whatsappChannel,
+                fallbackIcon:
+                Icons.chat_rounded,
+              ),
+              _socialButton(
+                image:
+                'https://scholarshiphiveedutancy.com/wp-content/uploads/2026/08/ChatGPT-Image-Aug-18-2026-09_18_56-PM.png',
+                label:
+                'Facebook',
+                url: _facebook,
+                fallbackIcon:
+                Icons.facebook,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // OFFICES
+  // =========================================================
+
+  Widget _buildOffices() {
+    final offices = [
+      _OfficeData(
+        city: 'Lahore',
+        address:
+        _lahoreAddress,
+        icon:
+        Icons.location_city_rounded,
+      ),
+      _OfficeData(
+        city: 'Islamabad',
+        address:
+        _islamabadAddress,
+        icon:
+        Icons.account_balance_rounded,
+      ),
+      _OfficeData(
+        city: 'Minchinabad',
+        address:
+        _minchinabadAddress,
+        icon:
+        Icons.place_rounded,
+      ),
+    ];
+
+    return _sectionShell(
+      child: Column(
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          _sectionHeader(
+            eyebrow:
+            'OUR OFFICES',
+            title:
+            'Visit ScholarshipHive Edutancy',
+            description:
+            'Get in-person guidance from our study abroad consultants in Pakistan.',
+          ),
+
+          const SizedBox(
+            height: 20,
+          ),
+
+          LayoutBuilder(
+            builder:
+                (context, constraints) {
+              final cross =
+              constraints.maxWidth >= 900
+                  ? 3
+                  : constraints.maxWidth >= 600
+                  ? 2
+                  : 1;
+
+              final width =
+                  (constraints.maxWidth -
+                      ((cross - 1) * 12)) /
+                      cross;
+
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: offices
+                    .map(
+                      (office) =>
+                      SizedBox(
+                        width: width,
+                        child:
+                        _officeCard(
+                          office,
+                        ),
+                      ),
+                )
+                    .toList(),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // FOOTER
+  // =========================================================
+
+  Widget _buildFooter() {
+    return Container(
+      width: double.infinity,
+      margin:
+      const EdgeInsets.only(
+        top: 5,
+      ),
+      padding:
+      const EdgeInsets.fromLTRB(
+        22,
+        30,
+        22,
+        26,
+      ),
+      decoration:
+      BoxDecoration(
+        color: _isDark
+            ? const Color(
+          0xFF080C19,
+        )
+            : const Color(
+          0xFF101928,
+        ),
+        border:
+        Border(
+          top: BorderSide(
+            color:
+            _neonBlue.withOpacity(
+              .18,
+            ),
+          ),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'ScholarshipHive\nEdutancy',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 30,
+              height: 1.02,
+              fontWeight:
+              FontWeight.w900,
+            ),
+          ),
+
+          const SizedBox(
+            height: 14,
+          ),
+
+          Text(
+            'Have questions about studying abroad? Contact ScholarshipHive Edutancy, trusted Study Abroad Consultants in Pakistan, today. Our experienced consultants are ready to help you choose the right university, scholarship, and visa pathway.',
+            style: TextStyle(
+              color:
+              Colors.white
+                  .withOpacity(.72),
+              fontSize: 14,
+              height: 1.65,
+            ),
+          ),
+
+          const SizedBox(
+            height: 18,
+          ),
+
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              _footerAction(
+                icon:
+                Icons.chat_rounded,
+                title:
+                'WhatsApp',
+                onTap:
+                _contactUs,
+              ),
+              _footerAction(
+                icon:
+                Icons.call_rounded,
+                title:
+                _phone,
+                onTap:
+                _callAgent,
+              ),
+            ],
+          ),
+
+          const SizedBox(
+            height: 20,
+          ),
+
+          Container(
+            width: double.infinity,
+            height: 1,
+            color:
+            Colors.white.withOpacity(
+              .10,
+            ),
+          ),
+
+          const SizedBox(
+            height: 14,
+          ),
+
+          Text(
+            '© ScholarshipHive Edutancy • Study Abroad, Scholarships & Visa Consultants',
+            style: TextStyle(
+              color:
+              Colors.white
+                  .withOpacity(.55),
+              fontSize: 12,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // SECTION SHELL
+  // =========================================================
+
+  Widget _sectionShell({
+    required Widget child,
+  }) {
+    return Container(
+      width: double.infinity,
+      margin:
+      const EdgeInsets.fromLTRB(
+        18,
+        0,
+        18,
+        18,
+      ),
+      child:
+      _glowCard(
+        child: Padding(
+          padding:
+          const EdgeInsets.all(
+            18,
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  // =========================================================
+  // SECTION HEADER
+  // =========================================================
+
+  Widget _sectionHeader({
+    required String eyebrow,
+    required String title,
+    String? description,
+  }) {
+    return Column(
+      crossAxisAlignment:
+      CrossAxisAlignment.start,
+      children: [
+        _eyebrow(eyebrow),
+
+        const SizedBox(
+          height: 11,
+        ),
+
+        ShaderMask(
+          shaderCallback:
+              (bounds) {
+            return const LinearGradient(
+              colors: [
+                _neonBlue,
+                _neonPurple,
+              ],
+            ).createShader(
+              bounds,
+            );
+          },
+          child: Text(
+            title,
+            style:
+            const TextStyle(
+              color:
+              Colors.white,
+              fontSize: 31,
+              height: 1.12,
+              fontWeight:
+              FontWeight.w900,
+            ),
+          ),
+        ),
+
+        if (description != null) ...[
+          const SizedBox(
+            height: 11,
+          ),
+          Text(
+            description,
+            style: TextStyle(
+              color:
+              _secondaryText,
+              fontSize: 14.5,
+              height: 1.65,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  // =========================================================
+  // EYEBROW
+  // =========================================================
+
+  Widget _eyebrow(String text) {
+    return Row(
+      mainAxisSize:
+      MainAxisSize.min,
+      children: [
+        Container(
+          width: 27,
+          height: 2,
+          decoration:
+          BoxDecoration(
+            color:
+            _neonBlue,
+            borderRadius:
+            BorderRadius.circular(
+              10,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color:
+                _neonBlue
+                    .withOpacity(
+                  .65,
+                ),
+                blurRadius: 9,
+                spreadRadius:
+                .5,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(
+          width: 10,
+        ),
+        Flexible(
+          child: Text(
+            text,
+            style:
+            const TextStyle(
+              color:
+              _neonBlue,
+              fontSize: 10.5,
+              fontWeight:
+              FontWeight.w900,
+              letterSpacing: 1.45,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // =========================================================
+  // GLOW CARD
+  // =========================================================
+
+  Widget _glowCard({
+    required Widget child,
+    Color glowColor =
+        _neonBlue,
+  }) {
+    return Container(
+      width: double.infinity,
+      decoration:
+      BoxDecoration(
+        color:
+        _cardColor.withOpacity(
+          _isDark
+              ? .94
+              : .98,
+        ),
+        borderRadius:
+        BorderRadius.circular(
+          24,
+        ),
+        border:
+        Border.all(
+          color:
+          glowColor.withOpacity(
+            .18,
+          ),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color:
+            glowColor.withOpacity(
+              .06,
+            ),
+            blurRadius: 30,
+            spreadRadius: -6,
+          ),
+          BoxShadow(
+            color:
+            Colors.black.withOpacity(
+              _isDark
+                  ? .20
+                  : .05,
+            ),
+            blurRadius: 22,
+            offset:
+            const Offset(
+              0,
+              10,
+            ),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+
+  // =========================================================
+  // MINI INFO
+  // =========================================================
+
+  Widget _miniInfo(
+      String title,
+      String subtitle,
+      ) {
+    return Container(
+      constraints:
+      const BoxConstraints(
+        maxWidth: 305,
+      ),
+      padding:
+      const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 12,
+      ),
+      decoration:
+      BoxDecoration(
+        color:
+        _neonBlue.withOpacity(
+          .05,
+        ),
+        borderRadius:
+        BorderRadius.circular(
+          16,
+        ),
+        border:
+        Border.all(
+          color:
+          _neonBlue.withOpacity(
+            .15,
+          ),
+        ),
+      ),
+      child:
+      Column(
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style:
+            TextStyle(
+              color:
+              _primaryText,
+              fontSize: 13,
+              fontWeight:
+              FontWeight.w900,
+            ),
+          ),
+          const SizedBox(
+            height: 4,
+          ),
+          Text(
+            subtitle,
+            style:
+            TextStyle(
+              color:
+              _secondaryText,
+              fontSize: 11.5,
+              height: 1.45,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // FEATURE CARD
+  // =========================================================
+
+  Widget _featureCard(
+      _FeatureData item,
+      ) {
+    return Container(
+      padding:
+      const EdgeInsets.all(
+        17,
+      ),
+      decoration:
+      BoxDecoration(
+        color:
+        _isDark
+            ? Colors.white
+            .withOpacity(.025)
+            : Colors.black
+            .withOpacity(.018),
+        borderRadius:
+        BorderRadius.circular(
+          20,
+        ),
+        border:
+        Border.all(
+          color:
+          _neonBlue.withOpacity(
+            .13,
+          ),
+        ),
+      ),
+      child:
+      Column(
+        mainAxisSize:
+        MainAxisSize.min,
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 47,
+            height: 47,
+            decoration:
+            BoxDecoration(
+              color:
+              _neonBlue
+                  .withOpacity(
+                .08,
+              ),
+              borderRadius:
+              BorderRadius.circular(
+                14,
+              ),
+              border:
+              Border.all(
+                color:
+                _neonBlue
+                    .withOpacity(
+                  .22,
+                ),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color:
+                  _neonBlue
+                      .withOpacity(
+                    .08,
+                  ),
+                  blurRadius: 18,
+                ),
+              ],
+            ),
+            child:
+            Icon(
+              item.icon,
+              color:
+              _neonBlue,
+            ),
+          ),
+
+          const SizedBox(
+            height: 14,
+          ),
+
+          Text(
+            item.title,
+            style:
+            TextStyle(
+              color:
+              _primaryText,
+              fontSize: 16,
+              fontWeight:
+              FontWeight.w900,
+            ),
+          ),
+
+          const SizedBox(
+            height: 7,
+          ),
+
+          Text(
+            item.description,
+            style:
+            TextStyle(
+              color:
+              _secondaryText,
+              fontSize: 13.5,
+              height: 1.6,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // FUNDING CARD
+  // =========================================================
+
+  Widget _fundingCard({
+    required String badge,
+    required IconData icon,
+    required String title,
+    required List<_FundingPoint> points,
+  }) {
+    return Container(
+      padding:
+      const EdgeInsets.all(
+        18,
+      ),
+      decoration:
+      BoxDecoration(
+        color:
+        _isDark
+            ? Colors.white
+            .withOpacity(.025)
+            : Colors.black
+            .withOpacity(.015),
+        borderRadius:
+        BorderRadius.circular(
+          20,
+        ),
+        border:
+        Border.all(
+          color:
+          _neonPurple.withOpacity(
+            .14,
+          ),
+        ),
+      ),
+      child:
+      Column(
+        mainAxisSize:
+        MainAxisSize.min,
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment:
+            CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration:
+                BoxDecoration(
+                  color:
+                  _neonPurple
+                      .withOpacity(
+                    .10,
+                  ),
+                  borderRadius:
+                  BorderRadius.circular(
+                    13,
+                  ),
+                ),
+                child:
+                Icon(
+                  icon,
+                  color:
+                  _neonPurple,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(
+                width: 11,
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment:
+                  CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      badge,
+                      style:
+                      const TextStyle(
+                        color:
+                        _neonPurple,
+                        fontSize: 9.5,
+                        fontWeight:
+                        FontWeight.w900,
+                        letterSpacing:
+                        1.2,
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 4,
+                    ),
+                    Text(
+                      title,
+                      style:
+                      TextStyle(
+                        color:
+                        _primaryText,
+                        fontSize: 16,
+                        fontWeight:
+                        FontWeight.w900,
+                        height: 1.3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(
+            height: 15,
+          ),
+
+          ...points.map(
+                (point) =>
+                Container(
+                  margin:
+                  const EdgeInsets.only(
+                    bottom: 10,
+                  ),
+                  padding:
+                  const EdgeInsets.all(
+                    11,
+                  ),
+                  decoration:
+                  BoxDecoration(
+                    color:
+                    Colors.white
+                        .withOpacity(
+                      _isDark
+                          ? .018
+                          : .012,
+                    ),
+                    borderRadius:
+                    BorderRadius.circular(
+                      13,
+                    ),
+                    border:
+                    Border.all(
+                      color:
+                      _primaryText
+                          .withOpacity(
+                        .06,
+                      ),
+                    ),
+                  ),
+                  child:
+                  Column(
+                    crossAxisAlignment:
+                    CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        point.title,
+                        style:
+                        const TextStyle(
+                          color:
+                          _neonBlue,
+                          fontSize: 11.5,
+                          fontWeight:
+                          FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 5,
+                      ),
+                      Text(
+                        point.description,
+                        style:
+                        TextStyle(
+                          color:
+                          _secondaryText,
+                          fontSize: 12.7,
+                          height:
+                          1.58,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // REQUIREMENT CARD
+  // =========================================================
+
+  Widget _requirementCard(
+      _RequirementData item,
+      ) {
+    return Container(
+      padding:
+      const EdgeInsets.all(
+        17,
+      ),
+      decoration:
+      BoxDecoration(
+        color:
+        _isDark
+            ? Colors.white
+            .withOpacity(.025)
+            : Colors.black
+            .withOpacity(.015),
+        borderRadius:
+        BorderRadius.circular(
+          20,
+        ),
+        border:
+        Border.all(
+          color:
+          _neonBlue.withOpacity(
+            .12,
+          ),
+        ),
+      ),
+      child:
+      Column(
+        mainAxisSize:
+        MainAxisSize.min,
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 43,
+                height: 43,
+                decoration:
+                BoxDecoration(
+                  color:
+                  _neonBlue
+                      .withOpacity(
+                    .08,
+                  ),
+                  borderRadius:
+                  BorderRadius.circular(
+                    13,
+                  ),
+                ),
+                child:
+                Icon(
+                  item.icon,
+                  color:
+                  _neonBlue,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(
+                width: 10,
+              ),
+              Expanded(
+                child:
+                Text(
+                  item.title,
+                  style:
+                  TextStyle(
+                    color:
+                    _primaryText,
+                    fontSize: 15.5,
+                    fontWeight:
+                    FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(
+            height: 14,
+          ),
+
+          ...item.items.map(
+                (text) => Padding(
+              padding:
+              const EdgeInsets.only(
+                bottom: 9,
+              ),
+              child:
+              Row(
+                crossAxisAlignment:
+                CrossAxisAlignment
+                    .start,
+                children: [
+                  Container(
+                    margin:
+                    const EdgeInsets.only(
+                      top: 6,
+                    ),
+                    width: 6,
+                    height: 6,
+                    decoration:
+                    const BoxDecoration(
+                      shape:
+                      BoxShape.circle,
+                      color:
+                      _neonPurple,
+                    ),
+                  ),
+                  const SizedBox(
+                    width: 8,
+                  ),
+                  Expanded(
+                    child:
+                    Text(
+                      text,
+                      style:
+                      TextStyle(
+                        color:
+                        _secondaryText,
+                        fontSize:
+                        12.7,
+                        height:
+                        1.55,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          if (item.note != null) ...[
+            const SizedBox(
+              height: 2,
+            ),
+            Container(
+              width:
+              double.infinity,
+              padding:
+              const EdgeInsets.all(
+                10,
+              ),
+              decoration:
+              BoxDecoration(
+                color:
+                _neonPurple
+                    .withOpacity(
+                  .05,
+                ),
+                borderRadius:
+                BorderRadius.circular(
+                  12,
+                ),
+              ),
+              child:
+              Text(
+                'Note: ${item.note}',
+                style:
+                const TextStyle(
+                  color:
+                  _neonPurple,
+                  fontSize:
+                  11.5,
+                  height:
+                  1.5,
+                  fontWeight:
+                  FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // UNIVERSITY CARD
+  // =========================================================
+
+  Widget _universityCard(
+      _UniversityData item,
+      ) {
+    return Container(
+      padding:
+      const EdgeInsets.all(
+        17,
+      ),
+      decoration:
+      BoxDecoration(
+        color:
+        _isDark
+            ? Colors.white
+            .withOpacity(.025)
+            : Colors.black
+            .withOpacity(.015),
+        borderRadius:
+        BorderRadius.circular(
+          20,
+        ),
+        border:
+        Border.all(
+          color:
+          _neonBlue.withOpacity(
+            .12,
+          ),
+        ),
+      ),
+      child:
+      Column(
+        mainAxisSize:
+        MainAxisSize.min,
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment:
+            CrossAxisAlignment
+                .start,
+            children: [
+              Container(
+                width: 43,
+                height: 43,
+                decoration:
+                BoxDecoration(
+                  color:
+                  _neonBlue
+                      .withOpacity(
+                    .08,
+                  ),
+                  borderRadius:
+                  BorderRadius.circular(
+                    13,
+                  ),
+                  border:
+                  Border.all(
+                    color:
+                    _neonBlue
+                        .withOpacity(
+                      .16,
+                    ),
+                  ),
+                ),
+                child:
+                Icon(
+                  item.icon,
+                  color:
+                  _neonBlue,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(
+                width: 11,
+              ),
+              Expanded(
+                child:
+                Text(
+                  item.name,
+                  style:
+                  TextStyle(
+                    color:
+                    _primaryText,
+                    fontSize:
+                    15,
+                    height:
+                    1.35,
+                    fontWeight:
+                    FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(
+            height: 13,
+          ),
+
+          Row(
+            crossAxisAlignment:
+            CrossAxisAlignment
+                .start,
+            children: [
+              Container(
+                margin:
+                const EdgeInsets.only(
+                  top: 6,
+                ),
+                width: 7,
+                height: 7,
+                decoration:
+                const BoxDecoration(
+                  shape:
+                  BoxShape.circle,
+                  color:
+                  _neonPurple,
+                ),
+              ),
+              const SizedBox(
+                width: 8,
+              ),
+              Expanded(
+                child:
+                Text(
+                  item.description,
+                  style:
+                  TextStyle(
+                    color:
+                    _secondaryText,
+                    fontSize:
+                    12.8,
+                    height:
+                    1.58,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // =========================================================
+  // FAQ TILE
+  // =========================================================
+
+  Widget _faqTile(
+      int index,
+      _FaqData faq,
+      ) {
+    return Container(
+      margin:
+      const EdgeInsets.only(
+        bottom: 10,
+      ),
+      decoration:
+      BoxDecoration(
+        color:
+        _isDark
+            ? Colors.white
+            .withOpacity(.025)
+            : Colors.black
+            .withOpacity(.015),
+        borderRadius:
+        BorderRadius.circular(
+          18,
+        ),
+        border:
+        Border.all(
+          color:
+          _neonPurple.withOpacity(
+            .12,
+          ),
+        ),
+      ),
+      child:
+      Theme(
+        data: Theme.of(
+          context,
+        ).copyWith(
+          dividerColor:
+          Colors.transparent,
+        ),
+        child:
+        ExpansionTile(
+          tilePadding:
+          const EdgeInsets.symmetric(
+            horizontal: 15,
+            vertical: 4,
+          ),
+          childrenPadding:
+          const EdgeInsets.fromLTRB(
+            15,
+            0,
+            15,
+            15,
+          ),
+          iconColor:
+          _neonBlue,
+          collapsedIconColor:
+          _neonPurple,
+          leading:
+          Container(
+            width: 32,
+            height: 32,
+            alignment:
+            Alignment.center,
+            decoration:
+            BoxDecoration(
+              shape:
+              BoxShape.circle,
+              color:
+              _neonPurple
+                  .withOpacity(
+                .08,
+              ),
+            ),
+            child:
+            Text(
+              '${index + 1}',
+              style:
+              const TextStyle(
+                color:
+                _neonPurple,
+                fontSize:
+                12,
+                fontWeight:
+                FontWeight.w900,
+              ),
+            ),
+          ),
+          title:
+          Text(
+            faq.question,
+            style:
+            TextStyle(
+              color:
+              _primaryText,
+              fontSize:
+              13.5,
+              height:
+              1.4,
+              fontWeight:
+              FontWeight.w800,
+            ),
+          ),
+          children: [
+            Align(
+              alignment:
+              Alignment.centerLeft,
+              child:
+              Text(
+                faq.answer,
+                style:
+                TextStyle(
+                  color:
+                  _secondaryText,
+                  fontSize:
+                  13,
+                  height:
+                  1.65,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // =========================================================
+  // SOCIAL BUTTON
+  // =========================================================
+
+  Widget _socialButton({
+    required String image,
+    required String label,
+    required String url,
+    required IconData fallbackIcon,
+  }) {
+    return InkWell(
+      onTap: () =>
+          _launch(
+            Uri.parse(url),
+          ),
+      borderRadius:
+      BorderRadius.circular(
+        15,
+      ),
+      child:
+      Tooltip(
+        message:
+        label,
+        child:
+        Container(
+          width: 56,
+          height: 56,
+          padding:
+          const EdgeInsets.all(
+            7,
+          ),
+          decoration:
+          BoxDecoration(
+            color:
+            Colors.white
+                .withOpacity(
+              .96,
+            ),
+            borderRadius:
+            BorderRadius.circular(
+              15,
+            ),
+            border:
+            Border.all(
+              color:
+              _neonBlue
+                  .withOpacity(
+                .22,
+              ),
+            ),
+          ),
+          child:
+          ClipRRect(
+            borderRadius:
+            BorderRadius.circular(
+              10,
+            ),
+            child:
+            Image.network(
+              image,
+              fit:
+              BoxFit.contain,
+              errorBuilder:
+                  (
+                  context,
+                  error,
+                  stackTrace,
+                  ) {
+                return Icon(
+                  fallbackIcon,
+                  color:
+                  _neonBlue,
+                  size: 25,
+                );
+              },
+              loadingBuilder:
+                  (
+                  context,
+                  child,
+                  progress,
+                  ) {
+                if (progress ==
+                    null) {
+                  return child;
+                }
+
+                return Icon(
+                  fallbackIcon,
+                  color:
+                  _neonBlue,
+                  size: 25,
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // =========================================================
+  // OFFICE CARD
+  // =========================================================
+
+  Widget _officeCard(
+      _OfficeData office,
+      ) {
+    return InkWell(
+      onTap: () =>
+          _openMap(
+            office.address,
+          ),
+      borderRadius:
+      BorderRadius.circular(
+        20,
+      ),
+      child:
+      Container(
+        padding:
+        const EdgeInsets.all(
+          17,
+        ),
+        decoration:
+        BoxDecoration(
+          color:
+          _isDark
+              ? Colors.white
+              .withOpacity(
+            .025,
+          )
+              : Colors.black
+              .withOpacity(
+            .015,
+          ),
+          borderRadius:
+          BorderRadius.circular(
+            20,
+          ),
+          border:
+          Border.all(
+            color:
+            _neonPurple
+                .withOpacity(
+              .12,
+            ),
+          ),
+        ),
+        child:
+        Column(
+          crossAxisAlignment:
+          CrossAxisAlignment
+              .start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 43,
+                  height: 43,
+                  decoration:
+                  BoxDecoration(
+                    color:
+                    _neonPurple
+                        .withOpacity(
+                      .09,
+                    ),
+                    borderRadius:
+                    BorderRadius
+                        .circular(
+                      13,
+                    ),
+                  ),
+                  child:
+                  Icon(
+                    office.icon,
+                    color:
+                    _neonPurple,
+                  ),
+                ),
+                const SizedBox(
+                  width: 11,
+                ),
+                Expanded(
+                  child:
+                  Text(
+                    office.city,
+                    style:
+                    TextStyle(
+                      color:
+                      _primaryText,
+                      fontSize:
+                      17,
+                      fontWeight:
+                      FontWeight
+                          .w900,
+                    ),
+                  ),
+                ),
+                const Icon(
+                  Icons
+                      .open_in_new_rounded,
+                  color:
+                  _neonBlue,
+                  size: 18,
+                ),
+              ],
+            ),
+
+            const SizedBox(
+              height: 12,
+            ),
+
+            Text(
+              office.address,
+              style:
+              TextStyle(
+                color:
+                _secondaryText,
+                fontSize:
+                12.5,
+                height:
+                1.6,
+              ),
+            ),
+
+            const SizedBox(
+              height: 9,
+            ),
+
+            const Text(
+              'Open in Google Maps ↗',
+              style:
+              TextStyle(
+                color:
+                _neonBlue,
+                fontSize:
+                11.5,
+                fontWeight:
+                FontWeight.w800,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // =========================================================
+  // FOOTER ACTION
+  // =========================================================
+
+  Widget _footerAction({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap:
+      onTap,
+      borderRadius:
+      BorderRadius.circular(
+        15,
+      ),
+      child:
+      Container(
+        padding:
+        const EdgeInsets.symmetric(
+          horizontal: 13,
+          vertical: 10,
+        ),
+        decoration:
+        BoxDecoration(
+          borderRadius:
+          BorderRadius.circular(
+            15,
+          ),
+          border:
+          Border.all(
+            color:
+            _neonBlue
+                .withOpacity(
+              .18,
+            ),
+          ),
+          color:
+          Colors.white
+              .withOpacity(
+            .04,
+          ),
+        ),
+        child:
+        Row(
+          mainAxisSize:
+          MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              color:
+              _neonBlue,
+              size: 18,
+            ),
+            const SizedBox(
+              width: 8,
+            ),
+            Text(
+              title,
+              style:
+              const TextStyle(
+                color:
+                Colors.white,
+                fontSize:
+                12.5,
+                fontWeight:
+                FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // =========================================================
+  // NETWORK IMAGE
+  // =========================================================
+
+  Widget _networkImage(
+      String url, {
+        double? height,
+        BoxFit fit =
+            BoxFit.cover,
+        BorderRadius? radius,
+      }) {
+    final borderRadius =
+        radius ??
+            BorderRadius.circular(
+              20,
+            );
+
+    return ClipRRect(
+      borderRadius:
+      borderRadius,
+      child:
+      Image.network(
+        url,
+        width:
+        double.infinity,
+        height:
+        height,
+        fit:
+        fit,
+        errorBuilder:
+            (
+            context,
+            error,
+            stackTrace,
+            ) {
+          return Container(
+            width:
+            double.infinity,
+            height:
+            height,
+            decoration:
+            BoxDecoration(
+              color:
+              _cardColor,
+              borderRadius:
+              borderRadius,
+              border:
+              Border.all(
+                color:
+                _neonBlue
+                    .withOpacity(
+                  .24,
+                ),
+              ),
+            ),
+            child:
+            const Center(
+              child:
+              Icon(
+                Icons
+                    .image_not_supported_outlined,
+                color:
+                _neonBlue,
+                size:
+                44,
+              ),
+            ),
+          );
+        },
+        loadingBuilder:
+            (
+            context,
+            child,
+            progress,
+            ) {
+          if (progress ==
+              null) {
+            return child;
+          }
+
+          return Container(
+            width:
+            double.infinity,
+            height:
+            height,
+            decoration:
+            BoxDecoration(
+              color:
+              _cardColor,
+              borderRadius:
+              borderRadius,
+            ),
+            child:
+            const Center(
+              child:
+              CircularProgressIndicator(
+                color:
+                _neonBlue,
+                strokeWidth:
+                2,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+// =========================================================
+// DATA MODELS
+// =========================================================
+
+class _FeatureData {
+  final IconData icon;
+  final String title;
+  final String description;
+
+  const _FeatureData({
+    required this.icon,
+    required this.title,
+    required this.description,
+  });
+}
+
+class _FundingPoint {
+  final String title;
+  final String description;
+
+  const _FundingPoint(
+      this.title,
+      this.description,
+      );
+}
+
+class _RequirementData {
+  final IconData icon;
+  final String title;
+  final List<String> items;
+  final String? note;
+
+  const _RequirementData({
+    required this.icon,
+    required this.title,
+    required this.items,
+    this.note,
+  });
+}
+
+class _UniversityData {
+  final String name;
+  final String description;
+  final IconData icon;
+
+  const _UniversityData(
+      this.name,
+      this.description,
+      this.icon,
+      );
+}
+
+class _FaqData {
+  final String question;
+  final String answer;
+
+  const _FaqData(
+      this.question,
+      this.answer,
+      );
+}
+
+class _OfficeData {
+  final String city;
+  final String address;
+  final IconData icon;
+
+  const _OfficeData({
+    required this.city,
+    required this.address,
+    required this.icon,
+  });
+}
+
+// =========================================================
+// ANIMATED BACKGROUND
+// =========================================================
+
+class _NeonBackground
+    extends StatefulWidget {
+  const _NeonBackground();
+
+  @override
+  State<_NeonBackground>
+  createState() =>
+      _NeonBackgroundState();
+}
+
+class _NeonBackgroundState
+    extends State<_NeonBackground>
+    with
+        SingleTickerProviderStateMixin {
+  late final AnimationController
+  _controller;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller =
+    AnimationController(
+      vsync: this,
+      duration:
+      const Duration(
+        seconds: 12,
+      ),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(
+      BuildContext context,
+      ) {
+    return RepaintBoundary(
+      child:
+      AnimatedBuilder(
+        animation:
+        _controller,
+        builder:
+            (
+            context,
+            child,
+            ) {
+          return CustomPaint(
+            painter:
+            _NeonPainter(
+              progress:
+              _controller
+                  .value,
+            ),
+            child:
+            const SizedBox.expand(),
+          );
+        },
+      ),
+    );
+  }
+}
+
+// =========================================================
+// NEON PAINTER
+// =========================================================
+
+class _NeonPainter
+    extends CustomPainter {
+  final double progress;
+
+  _NeonPainter({
+    required this.progress,
+  });
+
+  @override
+  void paint(
+      Canvas canvas,
+      Size size,
+      ) {
+    final paint =
+    Paint();
+
+    // -------------------------------------------------------
+    // BLUE GLOW
+    // -------------------------------------------------------
+
+    final blueGlow =
+    Paint()
+      ..shader =
+      RadialGradient(
+        colors: [
+          _neonBlue
+              .withOpacity(
+            .065,
+          ),
+          Colors.transparent,
+        ],
+      ).createShader(
+        Rect.fromCircle(
+          center:
+          Offset(
+            size.width *
+                .16,
+            size.height *
+                .16,
+          ),
+          radius:
+          size.width *
+              .42,
+        ),
+      );
+
+    canvas.drawCircle(
+      Offset(
+        size.width * .16,
+        size.height * .16,
+      ),
+      size.width * .42,
+      blueGlow,
+    );
+
+    // -------------------------------------------------------
+    // PURPLE GLOW
+    // -------------------------------------------------------
+
+    final purpleGlow =
+    Paint()
+      ..shader =
+      RadialGradient(
+        colors: [
+          _neonPurple
+              .withOpacity(
+            .055,
+          ),
+          Colors.transparent,
+        ],
+      ).createShader(
+        Rect.fromCircle(
+          center:
+          Offset(
+            size.width *
+                .88,
+            size.height *
+                .62,
+          ),
+          radius:
+          size.width *
+              .45,
+        ),
+      );
+
+    canvas.drawCircle(
+      Offset(
+        size.width * .88,
+        size.height * .62,
+      ),
+      size.width * .45,
+      purpleGlow,
+    );
+
+    // -------------------------------------------------------
+    // GRID
+    // -------------------------------------------------------
+
+    paint
+      ..style =
+          PaintingStyle.stroke
+      ..strokeWidth = .6
+      ..color =
+      _neonBlue.withOpacity(
+        .035,
+      );
+
+    const double
+    gridSize = 46;
+
+    for (
+    double x = 0;
+    x <= size.width;
+    x += gridSize
+    ) {
+      canvas.drawLine(
+        Offset(
+          x,
+          0,
+        ),
+        Offset(
+          x,
+          size.height,
+        ),
+        paint,
+      );
+    }
+
+    for (
+    double y = 0;
+    y <= size.height;
+    y += gridSize
+    ) {
+      canvas.drawLine(
+        Offset(
+          0,
+          y,
+        ),
+        Offset(
+          size.width,
+          y,
+        ),
+        paint,
+      );
+    }
+
+    // -------------------------------------------------------
+    // MOVING DOTS
+    // -------------------------------------------------------
+
+    paint.style =
+        PaintingStyle.fill;
+
+    for (
+    int i = 0;
+    i < 90;
+    i++
+    ) {
+      final baseX =
+          ((i * 47) % 1000) /
+              1000;
+
+      final baseY =
+          ((i * 89) % 1000) /
+              1000;
+
+      final phase =
+          (i % 17) / 17;
+
+      final wave =
+          math.sin(
+            (progress *
+                math.pi *
+                2) +
+                phase *
+                    math.pi *
+                    2,
+          ) *
+              8;
+
+      final x =
+          baseX *
+              size.width +
+              wave;
+
+      final y =
+          baseY *
+              size.height -
+              (progress *
+                  18 *
+                  ((i % 4) +
+                      1));
+
+      final wrappedY =
+      y %
+          size.height <
+          0
+          ? y %
+          size.height +
+          size.height
+          : y %
+          size.height;
+
+      final radius =
+          .55 +
+              ((i % 4) *
+                  .18);
+
+      final blue =
+          i.isEven;
+
+      paint.color =
+          (blue
+              ? _neonBlue
+              : _neonPurple)
+              .withOpacity(
+            .16 +
+                ((i % 3) *
+                    .06),
+          );
+
+      canvas.drawCircle(
+        Offset(
+          x %
+              size.width,
+          wrappedY,
+        ),
+        radius,
+        paint,
+      );
+    }
+
+    // -------------------------------------------------------
+    // SOFT LINES
+    // -------------------------------------------------------
+
+    paint
+      ..strokeWidth = 1
+      ..color =
+      _neonPurple
+          .withOpacity(
+        .035,
+      );
+
+    for (
+    int i = 0;
+    i < 6;
+    i++
+    ) {
+      final y =
+          size.height *
+              ((i + 1) / 7);
+
+      canvas.drawLine(
+        Offset(
+          0,
+          y +
+              math.sin(
+                progress *
+                    math.pi *
+                    2,
+              ) *
+                  8,
+        ),
+        Offset(
+          size.width,
+          y,
+        ),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(
+      covariant _NeonPainter oldDelegate,
+      ) {
+    return oldDelegate.progress !=
+        progress;
+  }
+}
