@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'pms_service.dart';
@@ -48,6 +48,27 @@ class PmsNotificationService {
     enableVibration: true,
   );
 
+  static bool get isAndroidPlatform =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  static bool get supportsLocalNotifications =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
+  @visibleForTesting
+  static String resolvePlatformName({
+    bool? isWebOverride,
+    TargetPlatform? platformOverride,
+  }) {
+    final onWeb = isWebOverride ?? kIsWeb;
+    if (onWeb) return 'web';
+    final platform = platformOverride ?? defaultTargetPlatform;
+    if (platform == TargetPlatform.android) return 'android';
+    if (platform == TargetPlatform.iOS) return 'ios';
+    return 'web';
+  }
+
   /// Initialize Firebase Cloud Messaging and local notification channels.
   Future<void> initialize() async {
     if (_initialized) return;
@@ -67,25 +88,29 @@ class PmsNotificationService {
       debugPrint('[NotificationService] User granted permission: ${settings.authorizationStatus}');
 
       // 2. Set background handler
-      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      if (!kIsWeb) {
+        FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      }
 
-      // 3. Configure local notifications for Android foreground heads-up banners
-      const AndroidInitializationSettings androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
-      const DarwinInitializationSettings iosInit = DarwinInitializationSettings();
-      const InitializationSettings initSettings = InitializationSettings(android: androidInit, iOS: iosInit);
+      // 3. Configure local notifications for Android/iOS foreground heads-up banners
+      if (supportsLocalNotifications) {
+        const AndroidInitializationSettings androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+        const DarwinInitializationSettings iosInit = DarwinInitializationSettings();
+        const InitializationSettings initSettings = InitializationSettings(android: androidInit, iOS: iosInit);
 
-      await _localNotifs.initialize(
-        initSettings,
-        onDidReceiveNotificationResponse: (NotificationResponse response) {
-          _handleNotificationClick(response.payload);
-        },
-      );
+        await _localNotifs.initialize(
+          initSettings,
+          onDidReceiveNotificationResponse: (NotificationResponse response) {
+            _handleNotificationClick(response.payload);
+          },
+        );
 
-      // Create Android Notification Channel
-      if (Platform.isAndroid) {
-        await _localNotifs
-            .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
-            ?.createNotificationChannel(_channel);
+        // Create Android Notification Channel
+        if (isAndroidPlatform) {
+          await _localNotifs
+              .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+              ?.createNotificationChannel(_channel);
+        }
       }
 
       // 4. Get FCM Device Token
@@ -129,6 +154,8 @@ class PmsNotificationService {
 
   /// Display a heads-up banner when notification arrives in foreground.
   Future<void> _showForegroundNotification(RemoteMessage message) async {
+    if (!supportsLocalNotifications) return;
+
     RemoteNotification? notification = message.notification;
     AndroidNotification? android = message.notification?.android;
 
@@ -230,7 +257,7 @@ class PmsNotificationService {
     try {
       await PmsService.instance.registerDeviceToken(
         token: token,
-        platform: Platform.isAndroid ? 'android' : (Platform.isIOS ? 'ios' : 'web'),
+        platform: resolvePlatformName(),
       );
     } catch (e) {
       debugPrint('[NotificationService] Token sync error: $e');

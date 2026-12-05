@@ -32,14 +32,14 @@ class CallingAgentScreen extends StatefulWidget {
 }
 
 class _CallingAgentScreenState extends State<CallingAgentScreen> {
-  // Vapi credentials
+  // Vapi configuration supplied via --dart-define or --dart-define-from-file=.env
   static const String vapiPublicKey =
-      'dcf1324e-51fc-4456-b81c-4f1d5a8c1029';
+      String.fromEnvironment('VAPI_PUBLIC_KEY');
 
   static const String assistantId =
-      'b3bc85bc-daa3-4124-8e66-2a09f90b3e10';
+      String.fromEnvironment('VAPI_ASSISTANT_ID');
 
-  late final VapiClient _client;
+  VapiClient? _client;
 
   dynamic _call;
   StreamSubscription<dynamic>? _eventSubscription;
@@ -53,11 +53,21 @@ class _CallingAgentScreenState extends State<CallingAgentScreen> {
   @override
   void initState() {
     super.initState();
-    _client = VapiClient(vapiPublicKey);
+    if (vapiPublicKey.isNotEmpty) {
+      _client = VapiClient(vapiPublicKey);
+    }
   }
 
   Future<void> _startCall() async {
     if (_isConnecting || _isCalling) return;
+
+    if (_client == null || vapiPublicKey.isEmpty || assistantId.isEmpty) {
+      setState(() {
+        _status =
+            'Vapi configuration missing. Supply VAPI_PUBLIC_KEY and VAPI_ASSISTANT_ID via environment variables.';
+      });
+      return;
+    }
 
     setState(() {
       _isConnecting = true;
@@ -79,7 +89,7 @@ class _CallingAgentScreenState extends State<CallingAgentScreen> {
         _status = 'Connecting to AI assistant...';
       });
 
-      final call = await _client.start(
+      final call = await _client!.start(
         assistantId: assistantId,
       );
 
@@ -228,7 +238,7 @@ class _CallingAgentScreenState extends State<CallingAgentScreen> {
       debugPrint('Call cleanup error: $error');
     }
 
-    _client.dispose();
+    _client?.dispose();
 
     super.dispose();
   }

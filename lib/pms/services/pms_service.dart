@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/pms_models.dart';
@@ -30,12 +30,13 @@ class PmsService extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Session keys
+  // Session keys (tokens/cookies stored in FlutterSecureStorage; legacy SharedPreferences keys migrated & removed)
   static const String _prefTokenKey = 'pms_auth_token_v1';
   static const String _prefCookieKey = 'pms_session_cookie_v1';
   static const String _prefUserKey = 'pms_user_cache_v1';
   static const String _prefBaseUrlKey = 'pms_base_url_v1';
-  static const String _prefCorrectionsKey = 'pms_offline_corrections_v1';
+
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
 
   PmsUser? _currentUser;
   String? _authToken;
@@ -84,22 +85,114 @@ class PmsService extends ChangeNotifier {
   // INITIALIZATION & SESSION RESTORATION
   // ======================================================================
 
-  Future<void> _initSession() async {
+  Future<String?> _readSecureValue(String key) async {
+    try {
+      return await _secureStorage.read(key: key);
+    } catch (e) {
+      debugPrint('[PmsService] Secure storage read error ($key): $e');
+      return null;
+    }
+  }
+
+  Future<bool> _writeSecureValue(String key, String value) async {
+    try {
+      await _secureStorage.write(key: key, value: value);
+      return true;
+    } catch (e) {
+      debugPrint('[PmsService] Secure storage write error ($key): $e');
+      return false;
+    }
+  }
+
+  Future<void> _deleteSecureValue(String key) async {
+    try {
+      await _secureStorage.delete(key: key);
+    } catch (e) {
+      debugPrint('[PmsService] Secure storage delete error ($key): $e');
+    }
+  }
+
+  Future<void> _initSession() => restoreSession();
+
+  @visibleForTesting
+  Future<void> restoreSession({bool triggerSync = true}) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      _authToken = prefs.getString(_prefTokenKey);
-      _sessionCookie = prefs.getString(_prefCookieKey);
+      _authToken = await _readSecureValue(_prefTokenKey);
+      _sessionCookie = await _readSecureValue(_prefCookieKey);
+
       final customUrl = prefs.getString(_prefBaseUrlKey);
       if (customUrl != null && customUrl.isNotEmpty) {
         _baseUrl = customUrl;
       }
 
+      Map<String, dynamic>? decodedUser;
       final rawUser = prefs.getString(_prefUserKey);
       if (rawUser != null && rawUser.isNotEmpty) {
         final decoded = jsonDecode(rawUser);
         if (decoded is Map<String, dynamic>) {
-          _currentUser = PmsUser.fromJson(decoded);
-          notifyListeners();
+          decodedUser = Map<String, dynamic>.from(decoded);
+        }
+      }
+
+      // Safely migrate any legacy plaintext tokens/cookies from SharedPreferences into FlutterSecureStorage.
+      // Never delete legacy values unless the secure storage write succeeds.
+      bool canStripUserToken = true;
+      bool canStripUserCookie = true;
+
+      final legacyToken = prefs.getString(_prefTokenKey);
+      final legacyUserToken = decodedUser?['token']?.toString();
+      if (_authToken == null || _authToken!.isEmpty) {
+        final fromLegacyKey = legacyToken != null && legacyToken.isNotEmpty;
+        final candidateToken = fromLegacyKey
+            ? legacyToken
+            : (legacyUserToken != null && legacyUserToken.isNotEmpty ? legacyUserToken : null);
+        if (candidateToken != null) {
+          _authToken = candidateToken;
+          final migrated = await _writeSecureValue(_prefTokenKey, candidateToken);
+          if (migrated) {
+            if (legacyToken != null) await prefs.remove(_prefTokenKey);
+          } else {
+            canStripUserToken = false;
+          }
+        }
+      } else if (legacyToken != null) {
+        await prefs.remove(_prefTokenKey);
+      }
+
+      final legacyCookie = prefs.getString(_prefCookieKey);
+      final legacyUserCookie = decodedUser?['session_id']?.toString();
+      if (_sessionCookie == null || _sessionCookie!.isEmpty) {
+        final fromLegacyKey = legacyCookie != null && legacyCookie.isNotEmpty;
+        final candidateCookie = fromLegacyKey
+            ? legacyCookie
+            : (legacyUserCookie != null && legacyUserCookie.isNotEmpty ? legacyUserCookie : null);
+        if (candidateCookie != null) {
+          _sessionCookie = candidateCookie;
+          final migrated = await _writeSecureValue(_prefCookieKey, candidateCookie);
+          if (migrated) {
+            if (legacyCookie != null) await prefs.remove(_prefCookieKey);
+          } else {
+            canStripUserCookie = false;
+          }
+        }
+      } else if (legacyCookie != null) {
+        await prefs.remove(_prefCookieKey);
+      }
+
+      if (decodedUser != null) {
+        final stripToken = canStripUserToken && decodedUser.containsKey('token');
+        final stripCookie = canStripUserCookie && decodedUser.containsKey('session_id');
+        if (stripToken || stripCookie) {
+          final sanitized = Map<String, dynamic>.from(decodedUser);
+          if (stripToken) sanitized.remove('token');
+          if (stripCookie) sanitized.remove('session_id');
+          await prefs.setString(_prefUserKey, jsonEncode(sanitized));
+        }
+
+        _currentUser = PmsUser.fromJson(decodedUser);
+        notifyListeners();
+        if (triggerSync) {
           // Trigger initial background sync
           syncNow();
           _startAutoSync();
@@ -148,9 +241,7 @@ class PmsService extends ChangeNotifier {
       final match = RegExp(r'(PTPSESSID[a-zA-Z0-9_]*|PHPSESSID)=([^;]+)').firstMatch(rawCookie);
       if (match != null) {
         _sessionCookie = '${match.group(1)}=${match.group(2)}';
-        SharedPreferences.getInstance().then((p) {
-          p.setString(_prefCookieKey, _sessionCookie!);
-        });
+        unawaited(_writeSecureValue(_prefCookieKey, _sessionCookie!));
       }
     }
   }
@@ -208,7 +299,9 @@ class PmsService extends ChangeNotifier {
 
       // Step 2: Fallback Web Session Authentication
       // (Directly logs into https://scholarshiphivepms.up.railway.app with session cookies)
-      final targetRole = (portal ?? (cleanUser == 'admin' ? 'admin' : (cleanUser.contains('.') ? 'student' : 'officer'))).toLowerCase();
+      final targetRole = (portal != null && portal.trim().isNotEmpty)
+          ? portal.trim().toLowerCase()
+          : 'student';
       final loginPath = targetRole == 'admin'
           ? '/admin/login.php'
           : (targetRole == 'student' ? '/student/login.php' : '/officer/login.php');
@@ -224,7 +317,7 @@ class PmsService extends ChangeNotifier {
         Uri.parse('$_baseUrl$loginPath'),
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
-          if (_sessionCookie != null) 'Cookie': _sessionCookie!,
+          'Cookie': ?_sessionCookie,
         },
         body: {
           if (csrf.isNotEmpty) '_csrf': csrf,
@@ -247,17 +340,8 @@ class PmsService extends ChangeNotifier {
         );
 
         if (dashRes.statusCode == 200 && !dashRes.body.contains('Sign in to continue') && !dashRes.body.contains('name="username"')) {
-          // Success! Build synthetic user object
-          _currentUser = PmsUser(
-            id: targetRole == 'admin' ? 1 : (cleanUser == 'nimra' || cleanUser == 'minahil' ? 2 : 3),
-            name: cleanUser == 'admin'
-                ? 'Admin'
-                : cleanUser[0].toUpperCase() + cleanUser.substring(1),
-            username: cleanUser,
-            role: targetRole,
-            department: (cleanUser == 'nimra' || cleanUser == 'mujassam') ? 'frontend' : 'backend',
-            sessionId: _sessionCookie,
-          );
+          _currentUser = await _fetchAuthenticatedProfile() ??
+              buildFallbackUser(username: cleanUser, role: targetRole);
           await _persistSession();
           _isLoading = false;
           notifyListeners();
@@ -278,19 +362,68 @@ class PmsService extends ChangeNotifier {
     }
   }
 
+  Future<PmsUser?> _fetchAuthenticatedProfile() async {
+    try {
+      final res = await http.get(
+        Uri.parse('$_baseUrl/api/auth/me'),
+        headers: _buildHeaders(),
+      ).timeout(const Duration(seconds: 6));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        if (data is Map<String, dynamic>) {
+          final rawUser = data['user'] is Map
+              ? Map<String, dynamic>.from(data['user'] as Map)
+              : (data['id'] != null ? data : null);
+          if (rawUser != null) {
+            return PmsUser.fromJson(rawUser);
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('[PmsService] Profile fetch fallback skipped: $e');
+    }
+    return null;
+  }
+
+  /// Builds a minimal session user when web-session login succeeds without
+  /// a JSON profile endpoint, without assuming hardcoded staff IDs or departments.
+  @visibleForTesting
+  PmsUser buildFallbackUser({required String username, required String role}) {
+    final cleanUser = username.trim().toLowerCase();
+    final displayName = cleanUser.isEmpty
+        ? 'User'
+        : cleanUser[0].toUpperCase() + cleanUser.substring(1);
+    return PmsUser(
+      id: 0,
+      name: displayName,
+      username: cleanUser,
+      role: role.trim().toLowerCase(),
+      department: '',
+    );
+  }
+
   Future<void> _persistSession() async {
     final prefs = await SharedPreferences.getInstance();
-    if (_authToken != null) prefs.setString(_prefTokenKey, _authToken!);
-    if (_sessionCookie != null) prefs.setString(_prefCookieKey, _sessionCookie!);
+    if (_authToken != null && _authToken!.isNotEmpty) {
+      final saved = await _writeSecureValue(_prefTokenKey, _authToken!);
+      if (saved) await prefs.remove(_prefTokenKey);
+    }
+    if (_sessionCookie != null && _sessionCookie!.isNotEmpty) {
+      final saved = await _writeSecureValue(_prefCookieKey, _sessionCookie!);
+      if (saved) await prefs.remove(_prefCookieKey);
+    }
     if (_currentUser != null) {
-      prefs.setString(_prefUserKey, jsonEncode(_currentUser!.toJson()));
+      final sanitizedUser = Map<String, dynamic>.from(_currentUser!.toJson())
+        ..remove('token')
+        ..remove('session_id');
+      await prefs.setString(_prefUserKey, jsonEncode(sanitizedUser));
     }
   }
 
   /// Sign out
-  Future<void> logout() async {
+  Future<void> logout({bool skipRemote = false}) async {
     try {
-      if (isAuthenticated) {
+      if (!skipRemote && isAuthenticated) {
         await http.post(
           Uri.parse('$_baseUrl/api/auth/logout'),
           headers: _buildHeaders(),
@@ -302,6 +435,9 @@ class PmsService extends ChangeNotifier {
     _authToken = null;
     _sessionCookie = null;
     _stopAutoSync();
+
+    await _deleteSecureValue(_prefTokenKey);
+    await _deleteSecureValue(_prefCookieKey);
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_prefTokenKey);

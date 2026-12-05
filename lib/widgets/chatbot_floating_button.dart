@@ -28,7 +28,7 @@ class _ChatbotFloatingButtonState
   bool isOpen = false;
   bool isLoading = false;
 
-  final String sessionId = 'flutter_user_001';
+  late final String sessionId = ChatbotService.generateSessionId();
 
   Future<void> sendMessage() async {
     final message = messageController.text.trim();
@@ -130,7 +130,7 @@ class _ChatbotFloatingButtonState
               borderRadius: BorderRadius.circular(22),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.20),
+                  color: Colors.black.withValues(alpha: 0.20),
                   blurRadius: 25,
                   spreadRadius: 2,
                   offset: const Offset(0, 8),
@@ -452,7 +452,7 @@ class _ChatbotFloatingButtonState
                   color: (isDark
                       ? const Color(0xFF00E5FF)
                       : const Color(0xFF0B72B9))
-                      .withOpacity(0.35),
+                      .withValues(alpha: 0.35),
                   blurRadius: 18,
                   spreadRadius: 3,
                 ),

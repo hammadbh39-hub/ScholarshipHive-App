@@ -30,26 +30,10 @@ class _PmsLoginScreenState extends State<PmsLoginScreen> {
   Color get _textSecondary => _isDark ? Colors.white70 : const Color(0xFF475569);
   Color get _border => _isDark ? const Color(0xFF25304A) : const Color(0xFFE2E8F0);
 
-  @override
-  void initState() {
-    super.initState();
-    _fillDefaultsForRole('admin');
-  }
-
-  void _fillDefaultsForRole(String role) {
+  void _selectRole(String role) {
     setState(() {
       _selectedRole = role;
       _errorMessage = null;
-      if (role == 'admin') {
-        _usernameController.text = 'admin';
-        _passwordController.text = 'Password123!';
-      } else if (role == 'officer') {
-        _usernameController.text = 'minahil';
-        _passwordController.text = 'Password123!';
-      } else {
-        _usernameController.text = 'sajjad.khan';
-        _passwordController.text = 'Password123!';
-      }
     });
   }
 
@@ -268,21 +252,6 @@ class _PmsLoginScreenState extends State<PmsLoginScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 14),
-
-                        // Quick-fill test accounts
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text('Quick fill:', style: TextStyle(fontSize: 11, color: _textSecondary)),
-                            _buildQuickChip('Admin', 'admin', 'Password123!', 'admin'),
-                            _buildQuickChip('Minahil (BE)', 'minahil', 'Password123!', 'officer'),
-                            _buildQuickChip('Nimra (FE)', 'nimra', 'Password123!', 'officer'),
-                            _buildQuickChip('Student', 'sajjad.khan', 'Password123!', 'student'),
-                          ],
-                        ),
                         const SizedBox(height: 24),
 
                         // Login button
@@ -336,7 +305,7 @@ class _PmsLoginScreenState extends State<PmsLoginScreen> {
     final selected = _selectedRole == role;
     return Expanded(
       child: GestureDetector(
-        onTap: () => _fillDefaultsForRole(role),
+        onTap: () => _selectRole(role),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
@@ -366,31 +335,6 @@ class _PmsLoginScreenState extends State<PmsLoginScreen> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildQuickChip(String label, String user, String pass, String role) {
-    return InkWell(
-      onTap: () {
-        setState(() {
-          _selectedRole = role;
-          _usernameController.text = user;
-          _passwordController.text = pass;
-        });
-      },
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: _primary.withOpacity(0.12),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: _primary.withOpacity(0.3)),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: _primary),
         ),
       ),
     );

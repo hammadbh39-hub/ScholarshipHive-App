@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'app_drawer.dart';
+import 'services/external_links_service.dart';
 import 'login_screen.dart';
 import 'scholarships_in_italy_screen.dart';
 // import 'student_portal/student_portal_screen.dart';
@@ -481,15 +481,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // =========================================================
 
   Future<void> callAgent() async {
-    final Uri url = Uri.parse(
-      'tel:+923111101421',
-    );
-
-    try {
-      if (await canLaunchUrl(url)) {
-        await launchUrl(url);
-      }
-    } catch (_) {}
+    await ExternalLinksService.callPhone();
   }
 
   // =========================================================
@@ -497,49 +489,12 @@ class _HomeScreenState extends State<HomeScreen> {
   // =========================================================
 
   Future<void> bookAppointment() async {
-    const String phone =
-        '923261980849';
-
-    const String message =
-        'Hello ScholarshipHive, I would like to book a free appointment for profile evaluation and counselling.';
-
-    final String encodedMessage =
-    Uri.encodeComponent(message);
-
-    final Uri whatsappAppUrl =
-    Uri.parse(
-      'whatsapp://send?phone=$phone&text=$encodedMessage',
+    final opened = await ExternalLinksService.openWhatsApp(
+      message:
+          'Hello ScholarshipHive, I would like to book a free appointment for profile evaluation and counselling.',
     );
-
-    final Uri whatsappWebUrl =
-    Uri.parse(
-      'https://wa.me/$phone?text=$encodedMessage',
-    );
-
-    try {
-      final bool openedApp =
-      await launchUrl(
-        whatsappAppUrl,
-        mode:
-        LaunchMode.externalApplication,
-      );
-
-      if (openedApp) {
-        return;
-      }
-    } catch (_) {}
-
-    try {
-      await launchUrl(
-        whatsappWebUrl,
-        mode:
-        LaunchMode.externalApplication,
-      );
-    } catch (_) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context)
-          .showSnackBar(
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
             'WhatsApp could not be opened. Please check WhatsApp installation or internet connection.',
@@ -554,45 +509,11 @@ class _HomeScreenState extends State<HomeScreen> {
   // =========================================================
 
   Future<void> openInstagram() async {
-    const String username =
-        'scholarshiphiveedutancy';
-
-    final Uri appUrl = Uri.parse(
-      'instagram://user?username=$username',
-    );
-
-    final Uri webUrl = Uri.parse(
-      'https://www.instagram.com/$username/',
-    );
-
-    try {
-      final bool openedApp =
-      await launchUrl(
-        appUrl,
-        mode:
-        LaunchMode.externalApplication,
-      );
-
-      if (openedApp) {
-        return;
-      }
-    } catch (_) {}
-
-    try {
-      await launchUrl(
-        webUrl,
-        mode:
-        LaunchMode.externalApplication,
-      );
-    } catch (_) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context)
-          .showSnackBar(
+    final opened = await ExternalLinksService.openInstagram();
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Instagram could not be opened.',
-          ),
+          content: Text('Instagram could not be opened.'),
         ),
       );
     }
@@ -603,45 +524,11 @@ class _HomeScreenState extends State<HomeScreen> {
   // =========================================================
 
   Future<void> openFacebook() async {
-    const String pageUsername =
-        'AbdulWahabTBO';
-
-    final Uri appUrl = Uri.parse(
-      'fb://facewebmodal/f?href=https://www.facebook.com/$pageUsername/',
-    );
-
-    final Uri webUrl = Uri.parse(
-      'https://www.facebook.com/$pageUsername/',
-    );
-
-    try {
-      final bool openedApp =
-      await launchUrl(
-        appUrl,
-        mode:
-        LaunchMode.externalApplication,
-      );
-
-      if (openedApp) {
-        return;
-      }
-    } catch (_) {}
-
-    try {
-      await launchUrl(
-        webUrl,
-        mode:
-        LaunchMode.externalApplication,
-      );
-    } catch (_) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context)
-          .showSnackBar(
+    final opened = await ExternalLinksService.openFacebook();
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Facebook could not be opened.',
-          ),
+          content: Text('Facebook could not be opened.'),
         ),
       );
     }
@@ -651,27 +538,12 @@ class _HomeScreenState extends State<HomeScreen> {
   // MAP
   // =========================================================
 
-  Future<void> openMap(
-      String query) async {
-    final Uri url = Uri.parse(
-      'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(query)}',
-    );
-
-    try {
-      await launchUrl(
-        url,
-        mode:
-        LaunchMode.externalApplication,
-      );
-    } catch (_) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context)
-          .showSnackBar(
+  Future<void> openMap(String query) async {
+    final opened = await ExternalLinksService.openMapsQuery(query);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Google Maps could not be opened.',
-          ),
+          content: Text('Google Maps could not be opened.'),
         ),
       );
     }

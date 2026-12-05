@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
@@ -285,12 +285,9 @@ class _PmsPortalScreenState extends State<PmsPortalScreen> with WidgetsBindingOb
 
     try {
       // 2. Also send server-side POST request to logout endpoint
-      final client = HttpClient();
-      final request = await client.postUrl(Uri.parse('https://scholarshiphivepms.up.railway.app/logout.php'));
-      request.followRedirects = true;
-      final response = await request.close().timeout(const Duration(milliseconds: 1200));
-      await response.drain();
-      client.close();
+      await http
+          .post(Uri.parse('https://scholarshiphivepms.up.railway.app/logout.php'))
+          .timeout(const Duration(milliseconds: 1200));
     } catch (_) {}
 
     try {

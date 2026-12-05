@@ -4,7 +4,7 @@ ScholarshipHive PMS - Bulk Student Account Provisioning Script
 ==============================================================
 Reads all student records from the PMS database.
 Provisions individual login accounts using each student's registered email address.
-Sets initial temporary password to 'password123!' with mandatory password change on first login.
+Sets an operator-provided initial temporary password (via PMS_INITIAL_STUDENT_PASSWORD or interactive getpass prompt) with mandatory password change on first login.
 Ensures 100% idempotency: safe to run multiple times without creating duplicate accounts.
 Generates an audit report detailing total students, accounts created, already existing, and invalid/missing emails.
 """
@@ -14,27 +14,65 @@ import sys
 import sqlite3
 import re
 import datetime
+import getpass
 import bcrypt
 
-DEFAULT_DB_PATH = os.path.abspath(os.path.join(
-    os.path.dirname(__file__),
-    r"..\..\..\Downloads\training-portal-package\training-portal-package\database\training_portal.sqlite"
-))
-
 EMAIL_REGEX = re.compile(r"^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$")
-DEFAULT_PASSWORD = b"password123!"
+DB_PATH_ENV_VAR = "PMS_DB_PATH"
+PASSWORD_ENV_VAR = "PMS_INITIAL_STUDENT_PASSWORD"
 
-def provision_students(db_path=DEFAULT_DB_PATH):
+
+def _resolve_db_path(db_path=None):
+    """Resolve the SQLite database path from explicit argument or PMS_DB_PATH."""
+    candidate = db_path if db_path is not None and str(db_path).strip() else os.environ.get(DB_PATH_ENV_VAR)
+    if candidate is None or not str(candidate).strip():
+        raise ValueError(
+            f"Database path is required. Pass it as a CLI argument or set {DB_PATH_ENV_VAR}."
+        )
+    return os.path.abspath(str(candidate).strip())
+
+
+def _resolve_initial_password(initial_password=None):
+    """Resolve the temporary provisioning password without any hardcoded fallback."""
+    if initial_password is not None:
+        raw = initial_password.decode("utf-8") if isinstance(initial_password, bytes) else str(initial_password)
+        if not raw.strip():
+            raise ValueError("Initial student password must not be empty.")
+        return raw.encode("utf-8")
+
+    env_password = os.environ.get(PASSWORD_ENV_VAR)
+    if env_password is not None and env_password.strip():
+        return env_password.encode("utf-8")
+
+    if sys.stdin.isatty():
+        entered = getpass.getpass("Enter initial temporary password for provisioned student accounts: ")
+        if not entered.strip():
+            raise ValueError("Initial student password must not be empty.")
+        confirmed = getpass.getpass("Confirm initial temporary password: ")
+        if entered != confirmed:
+            raise ValueError("Passwords do not match.")
+        return entered.encode("utf-8")
+
+    raise ValueError(
+        f"Initial student password is required. Set {PASSWORD_ENV_VAR} or run interactively."
+    )
+
+
+def provision_students(db_path=None, initial_password=None):
+    resolved_db_path = _resolve_db_path(db_path)
+
     print("=" * 65)
     print("SCHOLARSHIPHIVE PMS - BULK STUDENT ACCOUNT PROVISIONING")
     print("=" * 65)
-    print(f"Target Database: {db_path}")
+    print(f"Target Database: {resolved_db_path}")
 
-    if not os.path.exists(db_path):
-        print(f"ERROR: Database file not found at {db_path}")
+    if not os.path.exists(resolved_db_path):
+        print(f"ERROR: Database file not found at {resolved_db_path}")
         sys.exit(1)
 
-    conn = sqlite3.connect(db_path)
+    password_bytes = _resolve_initial_password(initial_password)
+
+    conn = sqlite3.connect(resolved_db_path)
     c = conn.cursor()
 
     # 1. Ensure required profile fields exist in students table
@@ -61,7 +99,7 @@ def provision_students(db_path=DEFAULT_DB_PATH):
 
     # 4. Compute default password hash (Bcrypt with $2y$ prefix for standard PHP compatibility)
     salt = bcrypt.gensalt(10)
-    raw_hash = bcrypt.hashpw(DEFAULT_PASSWORD, salt).decode('utf-8')
+    raw_hash = bcrypt.hashpw(password_bytes, salt).decode('utf-8')
     if raw_hash.startswith('$2b$'):
         default_hash = '$2y$' + raw_hash[4:]
     else:
@@ -154,5 +192,9 @@ def provision_students(db_path=DEFAULT_DB_PATH):
     }
 
 if __name__ == '__main__':
-    db = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_DB_PATH
-    provision_students(db)
+    db = sys.argv[1] if len(sys.argv) > 1 else None
+    try:
+        provision_students(db)
+    except ValueError as exc:
+        print(f"ERROR: {exc}")
+        sys.exit(1)

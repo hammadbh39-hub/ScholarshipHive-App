@@ -13,7 +13,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
 
   final List<Map<String, String>> messages = [];
 
-  final String sessionId = 'flutter_user_001';
+  late final String sessionId = ChatbotService.generateSessionId();
 
   bool isLoading = false;
 

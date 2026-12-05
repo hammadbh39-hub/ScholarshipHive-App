@@ -46,3 +46,14 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Backups, build reports and JVM crash logs
+*.bak
+/android/build/
+hs_err_pid*.log
+replay_pid*.log

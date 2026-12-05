@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'home_screen.dart';
+import 'services/external_links_service.dart';
 import 'services_screen.dart';
 import 'faq_screen.dart';
 import 'about_us_screen.dart';
@@ -38,12 +38,7 @@ class AppDrawer extends StatelessWidget {
       BuildContext context,
       String url,
       ) async {
-    try {
-      await launchUrl(
-        Uri.parse(url),
-        mode: LaunchMode.externalApplication,
-      );
-    } catch (_) {}
+    await ExternalLinksService.openUrl(url);
   }
 
   // =========================================================
@@ -51,12 +46,7 @@ class AppDrawer extends StatelessWidget {
   // =========================================================
 
   Future<void> _callAgent() async {
-    try {
-      await launchUrl(
-        Uri.parse('tel:+923111101421'),
-        mode: LaunchMode.externalApplication,
-      );
-    } catch (_) {}
+    await ExternalLinksService.callPhone();
   }
 
   // =========================================================
@@ -64,39 +54,10 @@ class AppDrawer extends StatelessWidget {
   // =========================================================
 
   Future<void> _openWhatsApp() async {
-    const String phone = '923261980849';
-
-    const String message =
-        'Hello ScholarshipHive, I would like to contact ScholarshipHive Edutancy.';
-
-    final String encodedMessage =
-    Uri.encodeComponent(message);
-
-    final Uri appUrl = Uri.parse(
-      'whatsapp://send?phone=$phone&text=$encodedMessage',
+    await ExternalLinksService.openWhatsApp(
+      message:
+          'Hello ScholarshipHive, I would like to contact ScholarshipHive Edutancy.',
     );
-
-    final Uri webUrl = Uri.parse(
-      'https://wa.me/$phone?text=$encodedMessage',
-    );
-
-    try {
-      final opened = await launchUrl(
-        appUrl,
-        mode: LaunchMode.externalApplication,
-      );
-
-      if (opened) {
-        return;
-      }
-    } catch (_) {}
-
-    try {
-      await launchUrl(
-        webUrl,
-        mode: LaunchMode.externalApplication,
-      );
-    } catch (_) {}
   }
 
   // =========================================================

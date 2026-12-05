@@ -1,0 +1,8 @@
+# Copy this file to android/key.properties and fill in your upload/release keystore details.
+# Never commit android/key.properties or any .jks / .keystore files.
+# Alternatively, set environment variables:
+#   ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+storePassword=
+keyPassword=
+keyAlias=
+storeFile=

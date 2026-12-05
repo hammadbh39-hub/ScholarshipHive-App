@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 /// Represents an authenticated PMS user (Admin, Processing Officer, Student, etc.)
 class PmsUser {
   final int id;
@@ -31,9 +29,10 @@ class PmsUser {
   String get roleDisplay {
     if (isAdmin) return 'Administrator';
     if (isOfficer) {
-      return department.toLowerCase() == 'frontend'
-          ? 'Front-End Processing Officer'
-          : 'Back-End Processing Officer';
+      final dept = department.trim().toLowerCase();
+      if (dept == 'frontend') return 'Front-End Processing Officer';
+      if (dept == 'backend') return 'Back-End Processing Officer';
+      return 'Processing Officer';
     }
     return 'Student';
   }

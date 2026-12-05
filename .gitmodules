@@ -1,0 +1,6 @@
+[submodule "ai_services/Calling_Agent-main"]
+	path = ai_services/Calling_Agent-main
+	url = https://github.com/moazzamgml6-cmyk/Calling_Agent-main.git
+[submodule "ai_services/chat_bot-main"]
+	path = ai_services/chat_bot-main
+	url = https://github.com/moazzamgml6-cmyk/chat_bot-main.git

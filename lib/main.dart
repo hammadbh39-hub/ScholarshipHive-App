@@ -1,16 +1,14 @@
 
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:http/http.dart' as http;
-import 'package:url_launcher/url_launcher.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:vapi/vapi.dart';
 
 import 'firebase_options.dart';
 import 'home_screen.dart';
+import 'services/chatbot_services.dart';
 import 'theme_controller.dart';
 import 'floating_buttons_controller.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -567,8 +565,7 @@ class _GlobalChatbotState extends State<GlobalChatbot> {
   void initState() {
     super.initState();
 
-    sessionId =
-    'scholarshiphive_${DateTime.now().millisecondsSinceEpoch}';
+    sessionId = ChatbotService.generateSessionId();
   }
 
   Future<void> sendMessage() async {
@@ -588,73 +585,22 @@ class _GlobalChatbotState extends State<GlobalChatbot> {
     messageController.clear();
     _scrollToBottom();
 
-    try {
-      final response = await http.post(
-        Uri.parse('$chatbotRailwayUrl/chat'),
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({
-          'message': message,
-          'session_id': sessionId,
-        }),
-      );
+    final reply = await ChatbotService.sendMessage(
+      message: message,
+      sessionId: sessionId,
+      endpointBaseUrl: chatbotRailwayUrl,
+    );
 
-      if (!mounted) return;
+    if (!mounted) return;
 
-      if (response.statusCode == 200) {
-        final dynamic data = jsonDecode(response.body);
-
-        String reply;
-
-        if (data is Map<String, dynamic>) {
-          if (data['response'] != null) {
-            reply = data['response'].toString();
-          } else if (data['reply'] != null) {
-            reply = data['reply'].toString();
-          } else if (data['answer'] != null) {
-            reply = data['answer'].toString();
-          } else if (data['message'] != null) {
-            reply = data['message'].toString();
-          } else if (data['content'] != null) {
-            reply = data['content'].toString();
-          } else {
-            reply = response.body;
-          }
-        } else {
-          reply = response.body;
-        }
-
-        setState(() {
-          messages.add({
-            'sender': 'bot',
-            'message': reply,
-          });
-
-          isLoading = false;
-        });
-      } else {
-        setState(() {
-          messages.add({
-            'sender': 'bot',
-            'message': 'Server error: ${response.statusCode}',
-          });
-
-          isLoading = false;
-        });
-      }
-    } catch (e) {
-      if (!mounted) return;
-
-      setState(() {
-        messages.add({
-          'sender': 'bot',
-          'message': 'Unable to connect to the AI server.\n$e',
-        });
-
-        isLoading = false;
+    setState(() {
+      messages.add({
+        'sender': 'bot',
+        'message': reply,
       });
-    }
+
+      isLoading = false;
+    });
 
     _scrollToBottom();
   }

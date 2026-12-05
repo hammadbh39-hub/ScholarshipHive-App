@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
@@ -26,16 +25,21 @@ class AndroidNativeBiometricProvider implements BiometricProvider {
 
   @override
   Future<bool> isSupported() async {
+    if (kIsWeb) return false;
     try {
       return await _auth.isDeviceSupported();
     } on PlatformException catch (e) {
       debugPrint('[BiometricService] isDeviceSupported error: $e');
+      return false;
+    } catch (e) {
+      debugPrint('[BiometricService] isDeviceSupported unsupported: $e');
       return false;
     }
   }
 
   @override
   Future<bool> canAuthenticate() async {
+    if (kIsWeb) return false;
     try {
       final isSupported = await _auth.isDeviceSupported();
       final canCheck = await _auth.canCheckBiometrics;
@@ -43,16 +47,23 @@ class AndroidNativeBiometricProvider implements BiometricProvider {
     } on PlatformException catch (e) {
       debugPrint('[BiometricService] canAuthenticate error: $e');
       return false;
+    } catch (e) {
+      debugPrint('[BiometricService] canAuthenticate unsupported: $e');
+      return false;
     }
   }
 
   @override
   Future<List<String>> getAvailableBiometrics() async {
+    if (kIsWeb) return [];
     try {
       final types = await _auth.getAvailableBiometrics();
       return types.map((t) => t.name).toList();
     } on PlatformException catch (e) {
       debugPrint('[BiometricService] getAvailableBiometrics error: $e');
+      return [];
+    } catch (e) {
+      debugPrint('[BiometricService] getAvailableBiometrics unsupported: $e');
       return [];
     }
   }
@@ -141,7 +152,17 @@ class ExternalUsbScannerProvider implements BiometricProvider {
   @override
   Future<bool> isSupported() async {
     // External USB scanner support requires Android USB host permissions and hardware connection
-    return Platform.isAndroid;
+    return isAndroidDevice();
+  }
+
+  @visibleForTesting
+  static bool isAndroidDevice({
+    bool? isWebOverride,
+    TargetPlatform? platformOverride,
+  }) {
+    final onWeb = isWebOverride ?? kIsWeb;
+    final platform = platformOverride ?? defaultTargetPlatform;
+    return !onWeb && platform == TargetPlatform.android;
   }
 
   @override
