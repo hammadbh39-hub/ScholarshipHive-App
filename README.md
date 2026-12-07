@@ -1,17 +1,70 @@
-# scholarship_hive
+# ScholarshipHive
 
-Scholarship Hive mobile application
+**ScholarshipHive Edutancy – Flutter Mobile Application**
+
+ScholarshipHive is a mobile application developed using Flutter to help students explore scholarship-related services and access educational support.
+
+## Project Overview
+
+- **Project:** ScholarshipHive
+- **Platform:** Android
+- **Framework:** Flutter
+- **Language:** Dart
+- **Backend:** API-based services
+- **Authentication:** Firebase Authentication
+
+## Features
+
+- Student registration and login
+- Student profile management
+- Scholarship-related information
+- AI chatbot integration
+- AI calling agent integration
+- Notifications
+- Document and transcript upload
+- Appointment booking
+- Dark and light themes
+
+## Technologies Used
+
+- Flutter
+- Dart
+- Firebase
+- REST APIs
+- Python (AI services)
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+1. Install Flutter SDK.
+2. Clone this repository.
+3. Open the project directory.
+4. Run:
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+flutter pub get
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+5. Connect an Android device or emulator.
+6. Run:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter run
+```
+
+## Build Release APK
+
+```bash
+flutter build apk --release
+```
+
+The generated APK will be available in:
+
+`build/app/outputs/flutter-apk/app-release.apk`
+
+## Developer
+
+ScholarshipHive Development Team
+
+## License
+
+All rights reserved.
