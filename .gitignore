@@ -57,3 +57,13 @@ app.*.map.json
 /android/build/
 hs_err_pid*.log
 replay_pid*.log
+
+# Android release signing - NEVER upload
+android/key.properties
+android/app/upload-keystore.jks
+
+# Build files
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
